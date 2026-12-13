@@ -15,7 +15,7 @@ export interface Columna<T> {
 }
 
 export function TablaDatos<T>({ columnas, filas, clave, resaltar }: { columnas: Columna<T>[]; filas: T[]; clave: (fila: T) => string; resaltar?: (fila: T) => boolean }) {
-  const clases = (c: Columna<T>) => cn('px-2.5 first:pl-4 last:pr-4', c.alinear === 'derecha' && 'text-right', c.soloEscritorio && 'hidden md:table-cell', c.className);
+  const clases = (c: Columna<T>) => cn('px-2.5 first:pl-4 last:pr-4', c.alinear === 'derecha' && 'text-right', c.soloEscritorio && 'hidden lg:table-cell', c.className);
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-[13px]">

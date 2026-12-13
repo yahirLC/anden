@@ -63,7 +63,7 @@ export function VistaInventario() {
     );
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <FranjaInventario inventario={inventario} />
 
       <Panel titulo="Exactitud por almacén" detalle={`Renglones que cuadran dentro de ±1% · meta ${METAS.exactitudInventario * 100}%`}>
@@ -174,7 +174,7 @@ function columnasRenglon(nombreAlmacen: Map<string, string | null>): Columna<Ren
         <>
           <span className="block font-medium">{r.material}</span>
           <span className="ancho-condensado block truncate text-[12.5px] text-acero" title={r.textoBreve}>
-            <span className="md:hidden">{r.almacen} · </span>
+            <span className="lg:hidden">{r.almacen} · </span>
             {r.textoBreve}
           </span>
         </>

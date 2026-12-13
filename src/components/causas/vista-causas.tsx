@@ -56,7 +56,7 @@ export function VistaCausas() {
     );
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <label>
           <span className="sr-only">Periodo</span>
@@ -146,11 +146,11 @@ const accion = (c: CausaPareto) => ACCION_SUGERIDA[c.causa] ?? 'Analizar los ped
 const COLUMNAS_ACCION: Columna<CausaPareto>[] = [
   {
     encabezado: 'Causa',
-    className: 'md:whitespace-nowrap',
+    className: 'lg:whitespace-nowrap',
     celda: (c) => (
       <>
         <NombreCausa c={c} />
-        <span className="mt-0.5 block pl-5.5 text-[12.5px] text-acero md:hidden">{accion(c)}</span>
+        <span className="mt-0.5 block pl-5.5 text-[12.5px] text-acero lg:hidden">{accion(c)}</span>
       </>
     ),
   },

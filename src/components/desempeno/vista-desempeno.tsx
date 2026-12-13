@@ -43,7 +43,7 @@ export function VistaDesempeno() {
     ]);
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <div className="-mt-1 flex justify-end">
         <BotonExportar alExportar={exportar} />
       </div>

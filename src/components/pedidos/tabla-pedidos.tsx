@@ -19,7 +19,7 @@ const CLASE_TH = 'ancho-condensado h-9 px-2.5 text-left text-[12.5px] font-mediu
 export function TablaPedidos({ evaluados, seleccionado, alSeleccionar }: Props) {
   return (
     <>
-      <div className="hidden overflow-x-auto md:block">
+      <div className="hidden overflow-x-auto xl:block">
         <table className="w-full border-collapse text-[13px]">
           <thead className="border-b border-borde">
             <tr>
@@ -72,7 +72,7 @@ export function TablaPedidos({ evaluados, seleccionado, alSeleccionar }: Props) 
         </table>
       </div>
 
-      <ul className="md:hidden">
+      <ul className="xl:hidden">
         {evaluados.map((e) => {
           const motivo = motivoPrincipal(e);
           return (
