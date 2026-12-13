@@ -7,6 +7,8 @@ import { diasVencida, ocVencida } from '@/lib/indicadores/desempeno';
 import { formatearDias, formatearFecha, formatearToneladas } from '@/lib/formato';
 import { CONDICION_REGLA, PUNTOS, UMBRAL_EN_RIESGO, type PedidoEvaluado } from '@/lib/riesgo/evaluar';
 import { cn } from '@/lib/utils';
+import { BorradoresCorreo } from '@/components/seguimiento/borrador-correo';
+import { borradoresDePedido } from '@/lib/seguimiento/correos';
 import { EstadoSemaforo, SEMAFORO } from './estado-semaforo';
 
 interface Props {
@@ -103,6 +105,12 @@ function Contenido({ evaluado, corte, reglasOmitidas }: Omit<Props, 'alCerrar' |
           </ul>
         </section>
       )}
+
+      <section className="border-b border-borde px-5 py-4">
+        <h3 className="mb-3 text-[14px] font-semibold">Seguimiento</h3>
+        {/* key: al cambiar de pedido se descartan las ediciones del anterior. */}
+        <BorradoresCorreo key={pedido.documentoVentas} borradores={borradoresDePedido(evaluado, corte)} />
+      </section>
 
       <ReglaCompleta reglasOmitidas={reglasOmitidas} />
     </>

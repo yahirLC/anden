@@ -1,7 +1,16 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
+import { Mail } from 'lucide-react';
+import { BorradoresCorreo } from '@/components/seguimiento/borrador-correo';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { useDatos } from '@/lib/estado/datos-contexto';
+import { borradorProveedor } from '@/lib/seguimiento/correos';
 import { BarraMeta } from '@/components/comunes/barra-meta';
+import { BotonExportar } from '@/components/comunes/boton-exportar';
+import { COLUMNAS_PROVEEDORES, COLUMNAS_TRANSPORTISTAS, columnasOcsVencidas } from '@/lib/exportar/columnas';
+import { exportarExcel, nombreArchivo } from '@/lib/exportar/excel';
 import { Panel } from '@/components/comunes/panel';
 import { Hallazgo, TablaDatos, type Columna } from '@/components/comunes/tabla-datos';
 import type { OrdenCompra } from '@/lib/datos/tipos';
@@ -18,15 +27,26 @@ const porTasa = <T,>(tasa: (e: T) => number | null) => (a: T, b: T) => (tasa(a) 
 
 export function VistaDesempeno() {
   const analisis = useAnalisis();
+  const pedidos = useDatos().datos.pedidos;
+  const [ocSeguimiento, setOcSeguimiento] = useState<OrdenCompra | null>(null);
   if (!analisis?.compras || !analisis.transporte) return null;
   const { compras, transporte, corte } = analisis;
 
   const proveedores = [...compras.proveedores].sort(porTasa((p) => p.tasaATiempo));
   const transportistas = [...transporte.transportistas].sort(porTasa((t) => t.tasaCumplimiento));
   const vencidas = [...compras.vencidas].sort((a, b) => diasVencida(b, corte) - diasVencida(a, corte));
+  const exportar = () =>
+    exportarExcel(nombreArchivo('Proveedores y transportistas', corte), { vista: 'Proveedores y transportistas', corte, filtros: [] }, [
+      { nombre: 'Proveedores', columnas: COLUMNAS_PROVEEDORES, filas: proveedores },
+      { nombre: 'Transportistas', columnas: COLUMNAS_TRANSPORTISTAS, filas: transportistas },
+      { nombre: 'OCs vencidas', columnas: columnasOcsVencidas(corte), filas: vencidas },
+    ]);
 
   return (
     <div className="grid gap-4">
+      <div className="-mt-1 flex justify-end">
+        <BotonExportar alExportar={exportar} />
+      </div>
       <Panel titulo="Cumplimiento de proveedores" detalle={`OCs recibidas en o antes de la fecha pactada · meta ${METAS.cumplimientoProveedor * 100}%`}>
         <HallazgoProveedor proveedores={proveedores} totalVencidas={compras.vencidas.length} />
         <TablaDatos columnas={COLUMNAS_PROVEEDOR} filas={proveedores} clave={(p) => p.codigo} />
@@ -41,9 +61,28 @@ export function VistaDesempeno() {
         {vencidas.length === 0 ? (
           <p className="px-4 py-8 text-center text-[13px] text-acero">Ninguna OC abierta pasó su fecha pactada.</p>
         ) : (
-          <TablaDatos columnas={columnasVencidas(corte)} filas={vencidas} clave={(oc) => oc.documentoCompras} />
+          <TablaDatos columnas={columnasVencidas(corte, setOcSeguimiento)} filas={vencidas} clave={(oc) => oc.documentoCompras} />
         )}
       </Panel>
+
+      <Sheet open={ocSeguimiento !== null} onOpenChange={(abierto) => !abierto && setOcSeguimiento(null)}>
+        <SheetContent className="w-full gap-0 overflow-y-auto border-borde bg-white p-0 sm:max-w-[520px]">
+          {ocSeguimiento && (
+            <>
+              <SheetHeader className="gap-1 border-b border-borde px-5 pt-5 pb-4">
+                <SheetTitle className="ancho-titulo text-lg font-[650]">Seguimiento de OC {ocSeguimiento.documentoCompras}</SheetTitle>
+                <SheetDescription className="text-[13px] text-acero">{ocSeguimiento.proveedor} · vencida {diasVencida(ocSeguimiento, corte)} días</SheetDescription>
+              </SheetHeader>
+              <div className="px-5 py-4">
+                <BorradoresCorreo
+                  key={ocSeguimiento.documentoCompras}
+                  borradores={[borradorProveedor(ocSeguimiento, pedidos?.find((p) => p.documentoVentas === ocSeguimiento.pedidoVenta) ?? null, corte)]}
+                />
+              </div>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
@@ -72,7 +111,7 @@ const COLUMNAS_TRANSPORTISTA: Columna<DesempenoTransportista>[] = [
   { encabezado: 'Abiertas', alinear: 'derecha', celda: (t) => formatearEntero(t.abiertas), soloEscritorio: true },
 ];
 
-function columnasVencidas(corte: Date): Columna<OrdenCompra>[] {
+function columnasVencidas(corte: Date, alRedactar: (oc: OrdenCompra) => void): Columna<OrdenCompra>[] {
   return [
     {
       encabezado: 'OC',
@@ -95,6 +134,19 @@ function columnasVencidas(corte: Date): Columna<OrdenCompra>[] {
         ) : (
           <span className="text-acero">Almacén</span>
         ),
+    },
+    {
+      encabezado: <span className="sr-only">Seguimiento</span>,
+      celda: (oc) => (
+        <button
+          onClick={() => alRedactar(oc)}
+          className="inline-flex items-center gap-1.5 whitespace-nowrap text-cobalto hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalto"
+          aria-label={`Redactar correo a ${oc.proveedor} por la OC ${oc.documentoCompras}`}
+        >
+          <Mail className="size-3.5" aria-hidden />
+          <span className="hidden sm:inline">Redactar</span>
+        </button>
+      ),
     },
   ];
 }

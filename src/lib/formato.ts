@@ -75,3 +75,9 @@ export function formatearUsdCompacto(valor: number): string {
   const { cifra, unidad } = usdCompacto(valor);
   return `${cifra} ${unidad}`;
 }
+
+/** ["a", "b", "c"] → "a, b y c" */
+export function enumerar(elementos: string[]): string {
+  if (elementos.length <= 1) return elementos.join('');
+  return `${elementos.slice(0, -1).join(', ')} y ${elementos.at(-1)}`;
+}

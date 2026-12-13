@@ -20,3 +20,15 @@ export function claveMes(fecha: Date): string {
 export function inicioDeMes(fecha: Date, mesesAtras = 0): Date {
   return new Date(Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth() - mesesAtras, 1));
 }
+
+/** Suma días hábiles (lunes a viernes). Sirve para fijar plazos de respuesta en correos. */
+export function sumarDiasHabiles(fecha: Date, dias: number): Date {
+  let resultado = fecha;
+  let restantes = dias;
+  while (restantes > 0) {
+    resultado = sumarDias(resultado, 1);
+    const dia = resultado.getUTCDay();
+    if (dia !== 0 && dia !== 6) restantes--;
+  }
+  return resultado;
+}

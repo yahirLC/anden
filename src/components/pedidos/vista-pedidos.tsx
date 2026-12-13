@@ -3,12 +3,16 @@
 import { useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { SearchX } from 'lucide-react';
+import { BotonExportar } from '@/components/comunes/boton-exportar';
 import { EstadoVacio } from '@/components/comunes/estado-vacio';
+import { COLUMNAS_PEDIDOS } from '@/lib/exportar/columnas';
+import { exportarExcel, filtrosActivos, nombreArchivo } from '@/lib/exportar/excel';
 import { useAnalisis } from '@/lib/estado/analisis-contexto';
 import type { PedidoEvaluado } from '@/lib/riesgo/evaluar';
 import { formatearEntero, plural } from '@/lib/formato';
 import { DetallePedido } from './detalle-pedido';
 import { FILTROS_INICIALES, FiltrosPedidos, type FiltroEstado, type Filtros } from './filtros-pedidos';
+import { SEMAFORO } from './estado-semaforo';
 import { TablaPedidos } from './tabla-pedidos';
 
 export function VistaPedidos() {
@@ -35,13 +39,25 @@ export function VistaPedidos() {
   const seleccionado = documento ? evaluados.find((e) => e.pedido.documentoVentas === documento) ?? null : null;
   const abrir = (doc: string) => router.push(`${ruta}?pedido=${doc}`, { scroll: false });
   const cerrar = () => router.replace(ruta, { scroll: false });
+  const corte = analisis.corte;
+  const exportar = () =>
+    exportarExcel(nombreArchivo('Pedidos en riesgo', corte), {
+      vista: 'Pedidos en riesgo',
+      corte,
+      filtros: filtrosActivos([
+        ['Estado', filtros.estado === 'todos' ? null : SEMAFORO[filtros.estado].etiqueta],
+        ['Cliente', filtros.cliente],
+        ['Producto', filtros.producto],
+        ['Búsqueda', filtros.busqueda],
+      ]),
+    }, [{ nombre: 'Pedidos', columnas: COLUMNAS_PEDIDOS, filas: visibles }]);
 
   return (
     <>
       <FiltrosPedidos filtros={filtros} alCambiar={setFiltros} conteo={conteo} clientes={opciones.clientes} productos={opciones.productos} />
 
       <section className="rounded-[4px] border border-borde bg-white">
-        <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-borde px-4 py-2.5 text-[12.5px] text-acero">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-borde px-4 py-2 text-[12.5px] text-acero">
           <span>
             {visibles.length === evaluados.length
               ? `${plural(evaluados.length, 'pedido abierto', 'pedidos abiertos')}`
@@ -49,6 +65,7 @@ export function VistaPedidos() {
             {' · '}ordenados por urgencia
           </span>
           {analisis.riesgo.reglasOmitidas.length > 0 && <span className="text-texto">{analisis.riesgo.reglasOmitidas.join(' ')}</span>}
+          <BotonExportar alExportar={exportar} deshabilitado={visibles.length === 0} />
         </header>
         {visibles.length === 0 ? (
           <EstadoVacio

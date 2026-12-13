@@ -2,6 +2,7 @@ import type { ConjuntoDatos, OrdenCompra } from '@/lib/datos/tipos';
 import { desempenoProveedores, desempenoTransportistas, ocVencida, type DesempenoProveedor, type DesempenoTransportista } from '@/lib/indicadores/desempeno';
 import { conciliarInventario, exactitudInventario, type RenglonConciliacion } from '@/lib/indicadores/inventario';
 import { resumenPorAlmacen, type ResumenAlmacen } from '@/lib/indicadores/recuento';
+import { paretoCausas, type CausaPareto } from '@/lib/indicadores/pareto';
 import { debiaEntregarse, medirOtif, otifPorMes, type MedicionOtif, type OtifMensual } from '@/lib/indicadores/otif';
 import { evaluarPedidos, reglasOmitidas, type PedidoEvaluado, type Semaforo } from '@/lib/riesgo/evaluar';
 
@@ -18,6 +19,8 @@ export interface Analisis {
     primerMes: string | null;
     ultimoMes: string | null;
     mensual: OtifMensual[];
+    /** Causas de retraso de todo el periodo, de mayor a menor. */
+    pareto: CausaPareto[];
   } | null;
   riesgo: {
     /** Pedidos abiertos, del más urgente al menos urgente. */
@@ -54,6 +57,7 @@ export function analizar(datos: Partial<ConjuntoDatos>, corte: Date): Analisis {
       primerMes: mensual[0]?.mes ?? null,
       ultimoMes: mensual.at(-1)?.mes ?? null,
       mensual,
+      pareto: paretoCausas(pedidos),
     };
 
     const evaluados = evaluarPedidos({ pedidos, ordenesCompra, entregas, corte });

@@ -3,6 +3,9 @@
 import { useMemo, useState } from 'react';
 import { SearchX } from 'lucide-react';
 import { BarraMeta } from '@/components/comunes/barra-meta';
+import { BotonExportar } from '@/components/comunes/boton-exportar';
+import { COLUMNAS_ALMACENES, COLUMNAS_CONCILIACION } from '@/lib/exportar/columnas';
+import { exportarExcel, filtrosActivos, nombreArchivo } from '@/lib/exportar/excel';
 import { EstadoVacio } from '@/components/comunes/estado-vacio';
 import { Panel } from '@/components/comunes/panel';
 import { Hallazgo, TablaDatos, type Columna } from '@/components/comunes/tabla-datos';
@@ -41,6 +44,23 @@ export function VistaInventario() {
   if (!inventario) return null;
   const nombreAlmacen = new Map(inventario.almacenes.map((a) => [a.almacen, a.nombre]));
   const concentracion = concentracionDiferencias(inventario.renglones, RENGLONES_CONCENTRACION);
+  const corte = analisis!.corte;
+  const exportar = () =>
+    exportarExcel(
+      nombreArchivo('Conciliación de inventario', corte),
+      {
+        vista: 'Conciliación de inventario',
+        corte,
+        filtros: filtrosActivos([
+          ['Renglones', ALCANCES.find((a) => a.valor === alcance)!.etiqueta],
+          ['Almacén', almacen],
+        ]),
+      },
+      [
+        { nombre: 'Materiales', columnas: COLUMNAS_CONCILIACION, filas: visibles },
+        { nombre: 'Exactitud por almacén', columnas: COLUMNAS_ALMACENES, filas: inventario.almacenes },
+      ],
+    );
 
   return (
     <div className="grid gap-4">
@@ -91,7 +111,10 @@ export function VistaInventario() {
               ))}
             </select>
           </label>
-          <span className="ml-auto text-[12.5px] text-acero">{plural(visibles.length, 'renglón', 'renglones')}</span>
+          <span className="ml-auto flex items-center gap-3 text-[12.5px] text-acero">
+            {plural(visibles.length, 'renglón', 'renglones')}
+            <BotonExportar alExportar={exportar} deshabilitado={visibles.length === 0} />
+          </span>
         </div>
         {visibles.length === 0 ? (
           <EstadoVacio
