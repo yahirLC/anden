@@ -1,26 +1,119 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
+/*
+ * Paleta de Andén. Los nombres siguen la convención de shadcn/ui
+ * (background, primary, border…) para que sus componentes la usen tal cual.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --grafito: #2a2e33;
+  --grafito-activo: #33383e;
+  --grafito-linea: #3a3f45;
+  --grafito-texto: #c9ccd0;
+  --grafito-tenue: #9a9fa5;
+  --texto: #1b1d20;
+  --acero: #6e737a;
+  --borde: #cdd0d2;
+  --divisor: #e7e8e6;
+  --fondo: #f4f4f1;
+  --cobalto: #3468a6;
+  --cobalto-tenue: #eef2f7;
+  --ok: #2f8f5b;
+  --riesgo: #c68a1e;
+  --retraso: #b5403a;
+
+  --radius: 0.25rem;
+  --background: var(--fondo);
+  --foreground: var(--texto);
+  --card: #ffffff;
+  --card-foreground: var(--texto);
+  --popover: #ffffff;
+  --popover-foreground: var(--texto);
+  --primary: var(--cobalto);
+  --primary-foreground: #ffffff;
+  --secondary: var(--divisor);
+  --secondary-foreground: var(--texto);
+  --muted: var(--divisor);
+  --muted-foreground: var(--acero);
+  --accent: var(--cobalto-tenue);
+  --accent-foreground: var(--texto);
+  --destructive: var(--retraso);
+  --border: var(--borde);
+  --input: var(--borde);
+  --ring: var(--cobalto);
 }
 
 @theme inline {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  --color-grafito: var(--grafito);
+  --color-grafito-activo: var(--grafito-activo);
+  --color-grafito-linea: var(--grafito-linea);
+  --color-grafito-texto: var(--grafito-texto);
+  --color-grafito-tenue: var(--grafito-tenue);
+  --color-texto: var(--texto);
+  --color-acero: var(--acero);
+  --color-borde: var(--borde);
+  --color-divisor: var(--divisor);
+  --color-fondo: var(--fondo);
+  --color-cobalto: var(--cobalto);
+  --color-cobalto-tenue: var(--cobalto-tenue);
+  --color-ok: var(--ok);
+  --color-riesgo: var(--riesgo);
+  --color-retraso: var(--retraso);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) - 1px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 1px);
+  --radius-xl: calc(var(--radius) + 2px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* Cifras alineadas en toda la app: KPIs, tablas, fechas. */
+    font-variant-numeric: tabular-nums;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+ * Archivo tiene eje de anchura (wdth 62–125). El carácter de la interfaz sale
+ * de usar una sola familia en tres anchos.
+ */
+@utility ancho-marca {
+  font-stretch: 125%;
+  font-weight: 700;
+}
+@utility ancho-cifra {
+  font-stretch: 118%;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+@utility ancho-titulo {
+  font-stretch: 112%;
+}
+@utility ancho-condensado {
+  font-stretch: 88%;
 }
