@@ -23,6 +23,8 @@ export interface DesempenoProveedor {
   /** Promedio de días de retraso de las OCs que llegaron tarde. */
   retrasoPromedioDias: number | null;
   ocsVencidas: number;
+  /** Grupo de artículos más frecuente en sus OCs (materia prima, insumos…). */
+  grupoArticulos: string | null;
 }
 
 /**
@@ -42,6 +44,7 @@ export function desempenoProveedores(ordenes: readonly OrdenCompra[], corte: Dat
       tasaATiempo: recibidas.length > 0 ? (recibidas.length - retrasos.length) / recibidas.length : null,
       retrasoPromedioDias: promedio(retrasos),
       ocsVencidas: ocs.filter((oc) => ocVencida(oc, corte)).length,
+      grupoArticulos: masFrecuente(ocs.map((oc) => oc.grupoArticulos)),
     };
   });
 }
@@ -56,6 +59,8 @@ export interface DesempenoTransportista {
   tasaCumplimiento: number | null;
   /** Días promedio por encima del tránsito planeado, en las entregas que no cumplieron. */
   retrasoPromedioDias: number | null;
+  /** Entregas sin fecha real de entrega al corte (planificadas o en tránsito). */
+  abiertas: number;
 }
 
 /**
@@ -63,17 +68,18 @@ export interface DesempenoTransportista {
  * planeado. Así un embarque tardío por culpa de planta no se le carga al transportista.
  */
 export function desempenoTransportistas(entregas: readonly Entrega[]): DesempenoTransportista[] {
-  const concluidas = entregas.filter((e) => e.fechaRealEmbarque !== null && e.fechaRealEntrega !== null);
-  const grupos = agrupar(concluidas, (e) => e.transportistaCodigo);
-  return [...grupos.values()].map((grupo) => {
-    const excesos = grupo.map(excesoDeTransito).filter((d) => d > 0);
+  const grupos = agrupar(entregas, (e) => e.transportistaCodigo);
+  return [...grupos.values()].map((todas) => {
+    const concluidas = todas.filter((e) => e.fechaRealEmbarque !== null && e.fechaRealEntrega !== null);
+    const excesos = concluidas.map(excesoDeTransito).filter((d) => d > 0);
     return {
-      codigo: grupo[0].transportistaCodigo,
-      nombre: grupo[0].transportista,
-      entregas: grupo.length,
-      cumplen: grupo.length - excesos.length,
-      tasaCumplimiento: (grupo.length - excesos.length) / grupo.length,
+      codigo: todas[0].transportistaCodigo,
+      nombre: todas[0].transportista,
+      entregas: concluidas.length,
+      cumplen: concluidas.length - excesos.length,
+      tasaCumplimiento: concluidas.length > 0 ? (concluidas.length - excesos.length) / concluidas.length : null,
       retrasoPromedioDias: promedio(excesos),
+      abiertas: todas.filter((e) => e.fechaRealEntrega === null).length,
     };
   });
 }
@@ -95,6 +101,12 @@ function agrupar<T>(elementos: readonly T[], clave: (e: T) => string): Map<strin
     else grupos.set(k, [e]);
   }
   return grupos;
+}
+
+function masFrecuente(valores: (string | null)[]): string | null {
+  const conteo = new Map<string, number>();
+  for (const v of valores) if (v) conteo.set(v, (conteo.get(v) ?? 0) + 1);
+  return [...conteo.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 
 function promedio(valores: number[]): number | null {

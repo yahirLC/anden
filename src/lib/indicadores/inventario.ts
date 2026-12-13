@@ -51,7 +51,8 @@ function construirRenglon(
     material, textoBreve, almacen, unidad,
     cantidadSistema: sistema, cantidadFisica: fisica,
     diferencia, diferenciaRelativa, precioUnitario,
-    valorDiferencia: precioUnitario !== null ? diferencia * precioUnitario : null,
+    // Sin conteo no hay diferencia que valorizar: no se sabe cuánto hay, no es faltante.
+    valorDiferencia: precioUnitario !== null && fisica !== null ? diferencia * precioUnitario : null,
     cuadra,
   };
 }

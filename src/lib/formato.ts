@@ -60,3 +60,18 @@ export function formatearUsd(valor: number): string {
 export function formatearDias(dias: number): string {
   return `${dias < 0 ? '−' : ''}${Math.abs(dias)} d`;
 }
+
+/** −263721 → { cifra: "−263.7", unidad: "mil USD" }; para cifras grandes en espacios angostos. */
+export function usdCompacto(valor: number): { cifra: string; unidad: string } {
+  const signo = valor < 0 ? '−' : '';
+  const absoluto = Math.abs(valor);
+  if (absoluto >= 1_000_000) return { cifra: `${signo}${unDecimal.format(absoluto / 1_000_000)}`, unidad: 'M USD' };
+  if (absoluto >= 10_000) return { cifra: `${signo}${unDecimal.format(absoluto / 1_000)}`, unidad: 'mil USD' };
+  return { cifra: `${signo}${moneda.format(absoluto)}`, unidad: 'USD' };
+}
+
+/** −263721 → "−USD 263.7 mil" */
+export function formatearUsdCompacto(valor: number): string {
+  const { cifra, unidad } = usdCompacto(valor);
+  return `${cifra} ${unidad}`;
+}

@@ -1,6 +1,7 @@
 import type { ConjuntoDatos, OrdenCompra } from '@/lib/datos/tipos';
 import { desempenoProveedores, desempenoTransportistas, ocVencida, type DesempenoProveedor, type DesempenoTransportista } from '@/lib/indicadores/desempeno';
 import { conciliarInventario, exactitudInventario, type RenglonConciliacion } from '@/lib/indicadores/inventario';
+import { resumenPorAlmacen, type ResumenAlmacen } from '@/lib/indicadores/recuento';
 import { debiaEntregarse, medirOtif, otifPorMes, type MedicionOtif, type OtifMensual } from '@/lib/indicadores/otif';
 import { evaluarPedidos, reglasOmitidas, type PedidoEvaluado, type Semaforo } from '@/lib/riesgo/evaluar';
 
@@ -35,6 +36,7 @@ export interface Analisis {
   inventario: {
     renglones: RenglonConciliacion[];
     exactitud: ReturnType<typeof exactitudInventario>;
+    almacenes: ResumenAlmacen[];
   } | null;
 }
 
@@ -79,7 +81,8 @@ export function analizar(datos: Partial<ConjuntoDatos>, corte: Date): Analisis {
   let inventario: Analisis['inventario'] = null;
   if (stockSistema && conteoFisico) {
     const renglones = conciliarInventario(stockSistema, conteoFisico);
-    inventario = { renglones, exactitud: exactitudInventario(renglones) };
+    const nombres = new Map(stockSistema.filter((s) => s.denominacionAlmacen).map((s) => [s.almacen, s.denominacionAlmacen!]));
+    inventario = { renglones, exactitud: exactitudInventario(renglones), almacenes: resumenPorAlmacen(renglones, nombres) };
   }
 
   return { corte, cumplimiento, riesgo, compras, transporte, inventario };
