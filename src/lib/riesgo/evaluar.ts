@@ -29,6 +29,17 @@ export const PUNTOS = {
   transportistaBajoCumplimiento: 15,
 } as const;
 
+/** Cuándo aplica cada regla, en palabras: se muestra en el detalle del pedido. */
+export const CONDICION_REGLA: Record<keyof typeof PUNTOS, string> = {
+  fechaPrometidaVencida: 'La fecha prometida ya pasó y el pedido no se ha entregado.',
+  ocMateriaPrimaVencida: 'Una OC de bobina imputada al pedido pasó su fecha pactada sin recibirse completa.',
+  embarquePlaneadoSinSalir: 'La entrega tenía embarque planeado antes del corte y no ha salido.',
+  pocosDiasSinEmbarque: `Faltan ${DIAS_ALERTA_SIN_EMBARQUE} días o menos para la fecha prometida y no se ha embarcado.`,
+  ocConProveedorIncumplido: `La bobina está con un proveedor que cumple menos del ${METAS.cumplimientoProveedor * 100}% de sus OCs.`,
+  sinEntregaProgramada: `Faltan ${DIAS_HORIZONTE} días o menos y el pedido no tiene entrega creada.`,
+  transportistaBajoCumplimiento: `El transportista asignado cumple el tránsito en menos del ${METAS.cumplimientoTransportista * 100}% de sus entregas.`,
+};
+
 export type Semaforo = 'retrasado' | 'en-riesgo' | 'en-tiempo';
 
 export interface Motivo {
@@ -243,4 +254,12 @@ function porcentaje(tasa: number): string {
 function formatearCantidad(cantidad: number, unidad: string | null): string {
   const u = unidad === 'TO' || unidad === null ? 't' : unidad;
   return `${cantidad.toLocaleString('es-MX', { maximumFractionDigits: 1 })} ${u}`;
+}
+
+/**
+ * El motivo que explica mejor el estado. "Fecha prometida vencida" dice que hay
+ * retraso pero no por qué; si hay otro motivo, ese es el que se muestra.
+ */
+export function motivoPrincipal(evaluado: PedidoEvaluado): Motivo | null {
+  return evaluado.motivos.find((m) => m.regla !== 'fechaPrometidaVencida') ?? evaluado.motivos[0] ?? null;
 }

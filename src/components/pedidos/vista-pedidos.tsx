@@ -1,0 +1,86 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { SearchX } from 'lucide-react';
+import { EstadoVacio } from '@/components/comunes/estado-vacio';
+import { useAnalisis } from '@/lib/estado/analisis-contexto';
+import type { PedidoEvaluado } from '@/lib/riesgo/evaluar';
+import { formatearEntero, plural } from '@/lib/formato';
+import { DetallePedido } from './detalle-pedido';
+import { FILTROS_INICIALES, FiltrosPedidos, type FiltroEstado, type Filtros } from './filtros-pedidos';
+import { TablaPedidos } from './tabla-pedidos';
+
+export function VistaPedidos() {
+  const analisis = useAnalisis();
+  const [filtros, setFiltros] = useState<Filtros>(FILTROS_INICIALES);
+  const parametros = useSearchParams();
+  const router = useRouter();
+  const ruta = usePathname();
+
+  const evaluados = useMemo(() => analisis?.riesgo?.evaluados ?? [], [analisis]);
+  const opciones = useMemo(() => opcionesDeFiltro(evaluados), [evaluados]);
+  // El conteo por estado respeta cliente, producto y búsqueda: así cada botón dice cuántos verás al elegirlo.
+  const sinFiltroDeEstado = useMemo(() => filtrar(evaluados, { ...filtros, estado: 'todos' }), [evaluados, filtros]);
+  const visibles = useMemo(() => (filtros.estado === 'todos' ? sinFiltroDeEstado : sinFiltroDeEstado.filter((e) => e.semaforo === filtros.estado)), [sinFiltroDeEstado, filtros.estado]);
+  const conteo = useMemo(() => {
+    const c: Record<FiltroEstado, number> = { todos: sinFiltroDeEstado.length, retrasado: 0, 'en-riesgo': 0, 'en-tiempo': 0 };
+    for (const e of sinFiltroDeEstado) c[e.semaforo]++;
+    return c;
+  }, [sinFiltroDeEstado]);
+
+  if (!analisis?.riesgo) return null;
+
+  const documento = parametros.get('pedido');
+  const seleccionado = documento ? evaluados.find((e) => e.pedido.documentoVentas === documento) ?? null : null;
+  const abrir = (doc: string) => router.push(`${ruta}?pedido=${doc}`, { scroll: false });
+  const cerrar = () => router.replace(ruta, { scroll: false });
+
+  return (
+    <>
+      <FiltrosPedidos filtros={filtros} alCambiar={setFiltros} conteo={conteo} clientes={opciones.clientes} productos={opciones.productos} />
+
+      <section className="rounded-[4px] border border-borde bg-white">
+        <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-borde px-4 py-2.5 text-[12.5px] text-acero">
+          <span>
+            {visibles.length === evaluados.length
+              ? `${plural(evaluados.length, 'pedido abierto', 'pedidos abiertos')}`
+              : `${formatearEntero(visibles.length)} de ${plural(evaluados.length, 'pedido abierto', 'pedidos abiertos')}`}
+            {' · '}ordenados por urgencia
+          </span>
+          {analisis.riesgo.reglasOmitidas.length > 0 && <span className="text-texto">{analisis.riesgo.reglasOmitidas.join(' ')}</span>}
+        </header>
+        {visibles.length === 0 ? (
+          <EstadoVacio
+            className="rounded-none border-0"
+            icono={SearchX}
+            titulo={evaluados.length === 0 ? 'No hay pedidos abiertos' : 'Ningún pedido coincide con los filtros'}
+            descripcion={evaluados.length === 0 ? 'Todos los pedidos del archivo ya se entregaron.' : 'Cambia el estado, el cliente, el producto o la búsqueda, o quita los filtros.'}
+          />
+        ) : (
+          <TablaPedidos evaluados={visibles} seleccionado={documento} alSeleccionar={abrir} />
+        )}
+      </section>
+
+      <DetallePedido evaluado={seleccionado} corte={analisis.corte} reglasOmitidas={analisis.riesgo.reglasOmitidas} alCerrar={cerrar} />
+    </>
+  );
+}
+
+function filtrar(evaluados: PedidoEvaluado[], { estado, cliente, producto, busqueda }: Filtros): PedidoEvaluado[] {
+  const texto = busqueda.trim().toLowerCase();
+  return evaluados.filter(({ pedido, semaforo }) =>
+    (estado === 'todos' || semaforo === estado) &&
+    (cliente === '' || pedido.cliente === cliente) &&
+    (producto === '' || pedido.tipoProducto === producto) &&
+    (texto === '' || [pedido.documentoVentas, pedido.cliente, pedido.material, pedido.descripcion].some((campo) => campo.toLowerCase().includes(texto))),
+  );
+}
+
+function opcionesDeFiltro(evaluados: PedidoEvaluado[]) {
+  const unicos = (valores: (string | null)[]) => [...new Set(valores.filter((v): v is string => !!v))].sort((a, b) => a.localeCompare(b, 'es'));
+  return {
+    clientes: unicos(evaluados.map((e) => e.pedido.cliente)),
+    productos: unicos(evaluados.map((e) => e.pedido.tipoProducto)),
+  };
+}

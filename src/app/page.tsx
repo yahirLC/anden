@@ -1,13 +1,14 @@
 import { EncabezadoPagina } from '@/components/comunes/encabezado-pagina';
 import { RequiereDatos } from '@/components/comunes/requiere-datos';
-import { VistaPendiente } from '@/components/comunes/vista-pendiente';
+import { DescripcionResumen } from '@/components/resumen/descripcion-resumen';
+import { VistaResumen } from '@/components/resumen/vista-resumen';
 
 export default function PaginaResumen() {
   return (
     <>
-      <EncabezadoPagina titulo="Resumen de operación" descripcion="OTIF, entregas a tiempo y completas, exactitud de inventario y OCs vencidas contra meta." />
+      <EncabezadoPagina titulo="Resumen de operación" descripcion={<DescripcionResumen />} />
       <RequiereDatos archivos={['pedidos']}>
-        <VistaPendiente fase={3} />
+        <VistaResumen />
       </RequiereDatos>
     </>
   );

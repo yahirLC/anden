@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Database } from 'lucide-react';
 import { formatearFecha } from '@/lib/formato';
+import { useAnalisis } from '@/lib/estado/analisis-contexto';
 import { useDatos } from '@/lib/estado/datos-contexto';
 import { SECCIONES } from '@/lib/secciones';
 import { cn } from '@/lib/utils';
@@ -11,6 +12,8 @@ import { cn } from '@/lib/utils';
 /** Contenido del sidebar; se reutiliza en el menú deslizable del celular. */
 export function Navegacion({ alNavegar }: { alNavegar?: () => void }) {
   const ruta = usePathname();
+  const riesgo = useAnalisis()?.riesgo;
+  const requierenAtencion = riesgo ? riesgo.conteo.retrasado + riesgo.conteo['en-riesgo'] : 0;
 
   return (
     <div className="flex h-full flex-col py-5">
@@ -36,6 +39,11 @@ export function Navegacion({ alNavegar }: { alNavegar?: () => void }) {
                 >
                   <Icono className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
                   {titulo}
+                  {destino === '/pedidos' && requierenAtencion > 0 && (
+                    <span className="ml-auto rounded-[3px] bg-grafito-linea px-1.5 text-xs tabular-nums text-white" title={`${requierenAtencion} pedidos retrasados o en riesgo`}>
+                      {requierenAtencion}
+                    </span>
+                  )}
                 </Link>
               </li>
             );

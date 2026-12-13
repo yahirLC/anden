@@ -26,7 +26,7 @@ function textoEstado(archivo: EstadoArchivo): { texto: string; clase: string } {
     case 'leyendo': return { texto: 'Leyendo…', clase: 'text-acero' };
     case 'cargado':
       return archivo.advertencias.length > 0
-        ? { texto: `${plural(archivo.filas, 'fila')} · con avisos`, clase: 'text-riesgo' }
+        ? { texto: `${plural(archivo.filas, 'fila')} · con avisos`, clase: 'font-medium text-texto' }
         : { texto: plural(archivo.filas, 'fila'), clase: 'text-texto' };
     case 'error': return { texto: 'No se cargó', clase: 'text-retraso' };
   }

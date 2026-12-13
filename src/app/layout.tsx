@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Archivo } from 'next/font/google';
 import { MarcoAplicacion } from '@/components/marco/marco-aplicacion';
+import { ProveedorAnalisis } from '@/lib/estado/analisis-contexto';
 import { ProveedorDatos } from '@/lib/estado/datos-contexto';
 import './globals.css';
 
@@ -21,7 +22,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="es" className={`${archivo.variable} antialiased`}>
       <body>
         <ProveedorDatos>
-          <MarcoAplicacion>{children}</MarcoAplicacion>
+          <ProveedorAnalisis>
+            <MarcoAplicacion>{children}</MarcoAplicacion>
+          </ProveedorAnalisis>
         </ProveedorDatos>
       </body>
     </html>
