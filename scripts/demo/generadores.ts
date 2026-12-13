@@ -1,4 +1,4 @@
-import type { Aleatorio } from './aleatorio';
+import { Aleatorio } from './aleatorio';
 import {
   ASIGNACION_TRANSPORTE, BOBINAS, CLIENTES, DIAS_TRANSITO, INSUMOS, MEZCLA_POR_SEGMENTO, PRODUCTOS, PROVEEDORES,
   regionDe,
@@ -86,6 +86,8 @@ interface PlanPedido {
   fechaRealEntrega: Date;
   causaReal: CausaRetraso | null;
   diasRetrasoPlanta: number;
+  /** El retraso viene de la crisis actual de bobina (ver VENTANA_CRISIS_DIAS). */
+  porCrisis: boolean;
 }
 
 const DIAS_RETRASO_POR_CAUSA: Record<Exclude<CausaRetraso, 'Transportista'>, [number, number]> = {
@@ -111,6 +113,17 @@ const CAUSAS_DE_PLANTA_AGOSTO: typeof CAUSAS_DE_PLANTA = [
   { valor: 'Calidad', peso: 8 },
 ];
 
+/**
+ * Crisis actual: alrededor del corte Cerro Prieto vuelve a fallar con bobina.
+ * Algunos pedidos prometidos para principios de diciembre siguen sin salir
+ * (retrasados) y los próximos dependen de OCs vencidas (en riesgo).
+ * Usa una semilla aparte para no alterar el resto de los datos.
+ */
+const VENTANA_CRISIS_DIAS: [number, number] = [-12, 20];
+const PROBABILIDAD_FALLA_CRISIS = 0.16;
+const DIAS_RETRASO_CRISIS: [number, number] = [8, 18];
+const SEMILLA_CRISIS = 1211;
+
 const PROBABILIDAD_FALLA_PLANTA = 0.045;
 const PROBABILIDAD_FALLA_PLANTA_AGOSTO = 0.2;
 /** Exportaciones a Sudamérica: certificados de origen y pedimentos frenan embarques. */
@@ -123,6 +136,7 @@ export function generarPedidosYEntregas(azar: Aleatorio, cantidad: number) {
   const pesosClientes = CLIENTES.map((c) => ({ valor: c, peso: c.volumen }));
 
   const planes: PlanPedido[] = [];
+  const azarCrisis = new Aleatorio(SEMILLA_CRISIS);
 
   for (let i = 0; i < cantidad; i++) {
     const cliente = azar.elegirPonderado(pesosClientes);
@@ -144,26 +158,39 @@ export function generarPedidosYEntregas(azar: Aleatorio, cantidad: number) {
     const esAgosto = fechaPrometida.getUTCMonth() === 7;
     const fallaPlanta = azar.probabilidad(esAgosto ? PROBABILIDAD_FALLA_PLANTA_AGOSTO : PROBABILIDAD_FALLA_PLANTA);
     const fallaDocumentacion = region === 'Sudamérica' && azar.probabilidad(PROBABILIDAD_FALLA_DOCUMENTACION_EXPORTACION);
-    const causaPlanta = fallaPlanta
+    let causaPlanta: Exclude<CausaRetraso, 'Transportista'> | null = fallaPlanta
       ? azar.elegirPonderado(esAgosto ? CAUSAS_DE_PLANTA_AGOSTO : CAUSAS_DE_PLANTA)
       : fallaDocumentacion ? 'Documentación' : null;
-    const diasRetrasoPlanta = causaPlanta ? azar.entero(...DIAS_RETRASO_POR_CAUSA[causaPlanta]) : 0;
+    let diasRetrasoPlanta = causaPlanta ? azar.entero(...DIAS_RETRASO_POR_CAUSA[causaPlanta]) : 0;
     // Cuando no hay problema, a veces se embarca uno o dos días antes: ese colchón absorbe retrasos menores del transporte.
     const adelantoEmbarque = causaPlanta ? 0 : azar.probabilidad(0.7) ? azar.entero(1, 3) : 0;
-    const fechaRealEmbarque = sumarDias(fechaPlanEmbarque, diasRetrasoPlanta - adelantoEmbarque);
+    let fechaRealEmbarque = sumarDias(fechaPlanEmbarque, diasRetrasoPlanta - adelantoEmbarque);
 
     // Desenlace en transporte
     const fallaTransporte = azar.probabilidad(transportista.probabilidadFalla);
     const diasRetrasoTransporte = fallaTransporte ? azar.entero(...transportista.diasRetraso) : 0;
-    const fechaRealEntrega = sumarDias(fechaRealEmbarque, diasTransito + diasRetrasoTransporte);
+    let fechaRealEntrega = sumarDias(fechaRealEmbarque, diasTransito + diasRetrasoTransporte);
 
-    const llegaTarde = fechaRealEntrega > fechaPrometida;
-    const causaReal: CausaRetraso | null = !llegaTarde ? null : causaPlanta ?? 'Transportista';
+    let llegaTarde = fechaRealEntrega > fechaPrometida;
+    let causaReal: CausaRetraso | null = !llegaTarde ? null : causaPlanta ?? 'Transportista';
 
     const entregaParcial = azar.probabilidad(causaReal === 'Falta de materia prima' ? 0.3 : 0.025);
     const toneladasEntregadas = entregaParcial
       ? Math.round(toneladasPedidas * azar.decimal(0.82, 0.96, 2) * 10) / 10
       : toneladasPedidas;
+
+    // La crisis se aplica al final y con su propia semilla: así no mueve la secuencia del resto.
+    const diasAlCorte = diasEntre(FECHA_CORTE, fechaPrometida);
+    const enCrisis = diasAlCorte >= VENTANA_CRISIS_DIAS[0] && diasAlCorte <= VENTANA_CRISIS_DIAS[1];
+    const porCrisis = enCrisis && !causaPlanta && azarCrisis.probabilidad(PROBABILIDAD_FALLA_CRISIS);
+    if (porCrisis) {
+      causaPlanta = 'Falta de materia prima';
+      diasRetrasoPlanta = azarCrisis.entero(...DIAS_RETRASO_CRISIS);
+      fechaRealEmbarque = sumarDias(fechaPlanEmbarque, diasRetrasoPlanta);
+      fechaRealEntrega = sumarDias(fechaRealEmbarque, diasTransito + diasRetrasoTransporte);
+      llegaTarde = fechaRealEntrega > fechaPrometida;
+      causaReal = llegaTarde ? causaPlanta : null;
+    }
 
     const pedido: Pedido = {
       documentoVentas: '',
@@ -189,7 +216,7 @@ export function generarPedidosYEntregas(azar: Aleatorio, cantidad: number) {
 
     planes.push({
       pedido, transportista, fechaPlanEmbarque, fechaRealEmbarque, fechaPlanEntrega, fechaRealEntrega,
-      causaReal, diasRetrasoPlanta,
+      causaReal, diasRetrasoPlanta, porCrisis,
     });
   }
 
@@ -228,30 +255,39 @@ export function generarPedidosYEntregas(azar: Aleatorio, cantidad: number) {
 export function generarOrdenesCompra(azar: Aleatorio, planes: readonly PlanPedido[], cantidadInsumos: number): OrdenCompra[] {
   const ordenes: OrdenCompra[] = [];
 
+  // Las OCs de la crisis actual sortean con su propia semilla para no mover el resto.
+  const azarCrisis = new Aleatorio(SEMILLA_CRISIS + 1);
+
   for (const plan of planes) {
-    const faltaMateriaPrima = plan.causaReal === 'Falta de materia prima';
+    const faltaMateriaPrima = plan.causaReal === 'Falta de materia prima' && !plan.porCrisis;
     const pedidoAbierto = plan.pedido.fechaEntregaReal === null;
-    const ligarOc = faltaMateriaPrima || (pedidoAbierto && azar.probabilidad(0.75)) || azar.probabilidad(0.12);
-    if (!ligarOc) continue;
+    const ligarOcNormal = faltaMateriaPrima || (pedidoAbierto && azar.probabilidad(0.75)) || azar.probabilidad(0.12);
+    if (!ligarOcNormal && !plan.porCrisis) continue;
+    const sorteo = ligarOcNormal ? azar : azarCrisis;
 
     // Cerro Prieto surte casi todas las OCs con problema y la mitad de las abiertas: ahí está el riesgo actual.
     const pesoCerroPrieto = faltaMateriaPrima ? 85 : pedidoAbierto ? 55 : 40;
-    const proveedor = azar.elegirPonderado<Proveedor>([
+    let proveedor = sorteo.elegirPonderado<Proveedor>([
       { valor: PROVEEDORES.cerroPrieto, peso: pesoCerroPrieto },
       { valor: PROVEEDORES.planosNorte, peso: 100 - pesoCerroPrieto },
     ]);
-    const bobina = azar.elegir(BOBINAS.filter((b) => b.familiaAcero === plan.pedido.producto.familiaAcero));
+    const bobina = sorteo.elegir(BOBINAS.filter((b) => b.familiaAcero === plan.pedido.producto.familiaAcero));
 
     // La bobina debe llegar entre 2 y 4 semanas antes del embarque para alcanzar a producirse.
-    const fechaPactada = aDiaHabil(sumarDias(plan.fechaPlanEmbarque, -azar.entero(15, 30)));
+    const fechaPactada = aDiaHabil(sumarDias(plan.fechaPlanEmbarque, -sorteo.entero(15, 30)));
     const diasDesfase = faltaMateriaPrima
-      ? plan.diasRetrasoPlanta + azar.entero(0, 2)
-      : desfaseProveedor(azar, proveedor, 5);
+      ? plan.diasRetrasoPlanta + sorteo.entero(0, 2)
+      : desfaseProveedor(sorteo, proveedor, 5);
     let fechaRecepcion = sumarDias(fechaPactada, diasDesfase);
     // Señal temprana: bobina de Cerro Prieto que ya debió llegar para pedidos que aún no se embarcan.
     const sinEmbarcar = plan.pedido.estatus === 'En proceso' || plan.pedido.estatus === 'Abierto';
-    if (sinEmbarcar && proveedor === PROVEEDORES.cerroPrieto && fechaPactada < FECHA_CORTE && azar.probabilidad(0.85)) {
-      fechaRecepcion = sumarDias(FECHA_CORTE, azar.entero(1, 10));
+    if (sinEmbarcar && proveedor === PROVEEDORES.cerroPrieto && fechaPactada < FECHA_CORTE && sorteo.probabilidad(0.85)) {
+      fechaRecepcion = sumarDias(FECHA_CORTE, sorteo.entero(1, 10));
+    }
+    // Crisis actual: la bobina de Cerro Prieto llega tan tarde como el embarque del pedido.
+    if (plan.porCrisis) {
+      proveedor = PROVEEDORES.cerroPrieto;
+      fechaRecepcion = sumarDias(fechaPactada, plan.diasRetrasoPlanta + azarCrisis.entero(0, 2));
     }
     const cantidadPedida = Math.round(plan.pedido.toneladasPedidas * 1.06 * 10) / 10;
     const recibida = fechaRecepcion <= FECHA_CORTE;

@@ -22,10 +22,10 @@ const filaPedido = (documento: string, prometida: unknown) => [
 describe('leerArchivo con los datos de ejemplo', () => {
   it.each([
     ['pedidos_clientes.xlsx', 'pedidos', 400],
-    ['ordenes_compra.xlsx', 'ordenesCompra', 197],
+    ['ordenes_compra.xlsx', 'ordenesCompra', 204],
     ['entregas.xlsx', 'entregas', 384],
-    ['inventario_sistema.xlsx', 'stockSistema', 249],
-    ['inventario_fisico.xlsx', 'conteoFisico', 250],
+    ['inventario_sistema.xlsx', 'stockSistema', 251],
+    ['inventario_fisico.xlsx', 'conteoFisico', 252],
   ])('reconoce %s como %s', async (nombre, tipo, filas) => {
     const resultado = await leerArchivo(await archivoDemo(nombre));
     expect(resultado.ok).toBe(true);

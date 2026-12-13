@@ -19,6 +19,7 @@ import {
 import { imprimirResumen } from './demo/resumen';
 
 const SEMILLA = 20261211;
+const SEMILLA_INVENTARIO = 20261131;
 const CANTIDAD_PEDIDOS = 400;
 const CANTIDAD_OC_INSUMOS = 90;
 const CARPETA_SALIDA = path.join(process.cwd(), 'public', 'demo');
@@ -115,7 +116,8 @@ async function main() {
   const azar = new Aleatorio(SEMILLA);
   const { planes, pedidos, entregas } = generarPedidosYEntregas(azar, CANTIDAD_PEDIDOS);
   const ordenes = generarOrdenesCompra(azar, planes, CANTIDAD_OC_INSUMOS);
-  const inventario = generarInventario(azar);
+  // El inventario no depende de pedidos ni OCs: con su propia semilla, cambiar esos datos no lo altera.
+  const inventario = generarInventario(new Aleatorio(SEMILLA_INVENTARIO));
 
   const porFolio = <T,>(folio: (e: T) => string) => (a: T, b: T) => folio(a).localeCompare(folio(b));
 

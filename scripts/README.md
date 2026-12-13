@@ -4,7 +4,7 @@
 npm run datos:demo
 ```
 
-Genera cinco archivos en `public/demo/` con forma de exportaciones de SAP. Son ficticios: ningún cliente, proveedor ni transportista existe. La semilla es fija, así que cada ejecución produce exactamente los mismos datos. Fecha de corte: **11 dic 2026**.
+Genera cinco archivos en `public/demo/` con forma de exportaciones de SAP. Son ficticios: ningún cliente, proveedor ni transportista existe. Las semillas son fijas, así que cada ejecución produce exactamente los mismos datos. Pedidos y OCs comparten una; el inventario y la crisis actual tienen la suya, para que ajustar un bloque no altere los demás. Fecha de corte: **11 dic 2026**.
 
 | Archivo | Imita | Filas | Qué contiene |
 |---|---|---|---|
@@ -24,11 +24,12 @@ Genera cinco archivos en `public/demo/` con forma de exportaciones de SAP. Son f
 
 | Hallazgo | Dónde se ve |
 |---|---|
-| **Laminados Cerro Prieto** se retrasa en ~2 de cada 3 OCs de bobina, ~9 días en promedio | Ranking de proveedores |
-| **Agosto**: OTIF cae a ~66 % (resto del año 80–94 %) por falta de bobina de Cerro Prieto | Tendencia mensual de OTIF |
-| **Fletes Centauro** cumple el tiempo de tránsito en ~71 % de sus entregas; los demás, 90–98 % | Ranking de transportistas |
+| **Laminados Cerro Prieto** llega a tiempo en ~1 de cada 4 OCs de bobina, ~9 días de retraso promedio; Aceros Planos del Norte, en ~9 de cada 10 | Ranking de proveedores |
+| **Agosto**: OTIF cae a ~66 % (resto del año 78–94 %) por falta de bobina de Cerro Prieto | Tendencia mensual de OTIF |
+| **Fletes Centauro** cumple el tiempo de tránsito en ~71 % de sus entregas; los demás, 89–98 % | Ranking de transportistas |
 | Transportista + materia prima explican ~80 % de los pedidos tarde | Pareto de causas |
-| ~13 OCs vencidas al corte, 10 de ellas de bobina para pedidos que aún no se embarcan | Pedidos en riesgo |
+| ~17 OCs vencidas al corte, 13 de ellas de bobina para pedidos que aún no se embarcan | Pedidos en riesgo |
+| **Crisis actual**: alrededor del corte Cerro Prieto vuelve a fallar; ~6 pedidos prometidos a principios de diciembre siguen sin entregarse | Pedidos en riesgo (retrasados) |
 | El **patio exterior (PT02)** concentra las diferencias de inventario grandes | Conciliación por almacén |
 | Exportaciones a Sudamérica con retrasos por **documentación** | Pareto y detalle de pedidos |
 | Casos de borde: 2 materiales contados que no existen en sistema, 1 material sin conteo | Conciliación |
