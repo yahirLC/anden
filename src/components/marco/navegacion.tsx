@@ -34,7 +34,7 @@ export function Navegacion({ alNavegar }: { alNavegar?: () => void }) {
                   aria-current={activa ? 'page' : undefined}
                   className={cn(
                     'flex items-center gap-2.5 border-l-[3px] border-transparent py-2.5 pr-4 pl-[17px] text-[13.5px] text-grafito-texto transition-colors hover:bg-grafito-activo hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tinta',
-                    activa && 'border-marcador bg-grafito-activo text-white',
+                    activa && 'border-marcador-claro bg-grafito-activo text-white',
                   )}
                 >
                   <Icono className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />

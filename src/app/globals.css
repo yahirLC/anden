@@ -6,24 +6,31 @@
  * (background, primary, border…) para que sus componentes la usen tal cual.
  */
 :root {
-  /* Tinta y marcador: blanco y negro como papel, amarillo de seguridad como resaltador. */
-  --grafito: #111111;
-  --grafito-activo: #222222;
-  --grafito-linea: #2c2c2c;
-  --grafito-texto: #e6e6e6;
-  --grafito-tenue: #8f8f8f;
-  --texto: #111111;
-  --acero: #6b6b6b;
-  --borde: #e2e2e2;
-  --divisor: #efefef;
-  --fondo: #ffffff;
-  /* Tinta: series de datos y enlaces. Marcador: botón principal, sección activa y resaltado. */
-  --tinta: #1a1a1a;
-  --marcador: #ffc800;
-  --marcador-tenue: #fff3b0;
-  --ok: #2f7d57;
-  --riesgo: #d9730d;
-  --retraso: #d23f3a;
+  /*
+   * Paleta industrial, al estilo de las pantallas de operación de planta
+   * (ISA-101): grises neutros para todo lo normal y color solo para lo que
+   * pide atención. Un azul acero como único acento de la interfaz.
+   */
+  --grafito: #1e2a36;
+  --grafito-activo: #2b3a49;
+  --grafito-linea: #33434f;
+  --grafito-texto: #e4e9ee;
+  --grafito-tenue: #93a1ae;
+  --texto: #18212b;
+  --acero: #5a6673;
+  --borde: #d3d9df;
+  --divisor: #e6eaee;
+  --fondo: #f2f4f6;
+  /* Tinta: series de datos y enlaces. Marcador: botón principal, sección activa y fila seleccionada. */
+  --tinta: #1f4e79;
+  --marcador: #1f4e79;
+  --marcador-tenue: #e3ecf5;
+  /* Acento sobre el menú oscuro, donde el azul acero no se distingue. */
+  --marcador-claro: #6fa0d6;
+  /* Estados: verde normal, ámbar advertencia, rojo alarma. Siempre con ícono y texto. */
+  --ok: #2e7d4f;
+  --riesgo: #c77700;
+  --retraso: #c62828;
 
   --radius: 0.25rem;
   --background: var(--fondo);
@@ -33,7 +40,7 @@
   --popover: #ffffff;
   --popover-foreground: var(--texto);
   --primary: var(--marcador);
-  --primary-foreground: var(--texto);
+  --primary-foreground: #ffffff;
   --secondary: var(--divisor);
   --secondary-foreground: var(--texto);
   --muted: var(--divisor);
@@ -62,6 +69,7 @@
   --color-tinta: var(--tinta);
   --color-marcador: var(--marcador);
   --color-marcador-tenue: var(--marcador-tenue);
+  --color-marcador-claro: var(--marcador-claro);
   --color-ok: var(--ok);
   --color-riesgo: var(--riesgo);
   --color-retraso: var(--retraso);
@@ -106,11 +114,11 @@
  * Archivo tiene eje de anchura (wdth 62–125). El carácter de la interfaz sale
  * de usar una sola familia en tres anchos.
  */
-/* Enlace: texto en tinta con subrayado de marcador (el amarillo no se lee como texto sobre blanco). */
+/* Enlace: texto en tinta con un subrayado tenue del mismo color. */
 @utility enlace {
   color: var(--tinta);
   text-decoration-line: underline;
-  text-decoration-color: var(--marcador);
+  text-decoration-color: color-mix(in srgb, var(--tinta) 40%, transparent);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
