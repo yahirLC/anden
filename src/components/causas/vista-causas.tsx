@@ -1,12 +1,13 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CircleDot } from 'lucide-react';
+import { CircleDot, ListChecks } from 'lucide-react';
 import { BotonExportar } from '@/components/comunes/boton-exportar';
-import { Panel } from '@/components/comunes/panel';
+import { Seccion } from '@/components/comunes/seccion';
+import { RejillaCifras, TarjetaCifra } from '@/components/comunes/tarjeta-cifra';
 import { COLUMNAS_PARETO } from '@/lib/exportar/columnas';
 import { exportarExcel, filtrosActivos, nombreArchivo } from '@/lib/exportar/excel';
-import { Hallazgo, TablaDatos, type Columna } from '@/components/comunes/tabla-datos';
+import { Caja, TablaDatos, type Columna } from '@/components/comunes/tabla-datos';
 import { Button } from '@/components/ui/button';
 import { useDatos } from '@/lib/estado/datos-contexto';
 import { useAnalisis } from '@/lib/estado/analisis-contexto';
@@ -55,74 +56,95 @@ export function VistaCausas() {
       [{ nombre: 'Pareto', columnas: COLUMNAS_PARETO, filas: causas }],
     );
 
-  return (
-    <div className="grid grid-cols-1 gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <label>
-          <span className="sr-only">Periodo</span>
-          <select
-            value={mes}
-            onChange={(e) => setMes(e.target.value)}
-            className="h-8 rounded-[3px] border border-borde bg-white px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-tinta"
-          >
-            <option value="">Todo el periodo</option>
-            {meses.map((m) => <option key={m} value={m}>{mesConAnio(m)}</option>)}
-          </select>
-        </label>
-        <span className="text-[12.5px] text-acero">Base: {plural(total, 'pedido entregado tarde', 'pedidos entregados tarde')} con causa registrada</span>
-        <span className="ml-auto">
-          <BotonExportar alExportar={exportar} deshabilitado={causas.length === 0} />
-        </span>
-      </div>
+  const selector = (
+    <label className="flex items-center gap-2 text-[14px] text-acero">
+      Periodo
+      <select
+        value={mes}
+        onChange={(e) => setMes(e.target.value)}
+        className="h-10 rounded-[6px] border border-borde bg-white px-3 text-[14.5px] text-texto focus-visible:outline-2 focus-visible:outline-tinta"
+      >
+        <option value="">Todo el periodo</option>
+        {meses.map((m) => <option key={m} value={m}>{mesConAnio(m)}</option>)}
+      </select>
+    </label>
+  );
 
-      <Panel
-        titulo="Pareto de causas de retraso"
-        detalle={`Pocas vitales hasta el ${CORTE_PARETO * 100}% acumulado`}
-        acciones={
-          causas.length > 0 && (
-            <Button variant="ghost" size="sm" className="-my-1 h-7 px-2 text-xs enlace" onClick={() => setVerTabla((v) => !v)} aria-pressed={verTabla}>
-              {verTabla ? 'Ver gráfica' : 'Ver tabla'}
-            </Button>
-          )
-        }
+  return (
+    <>
+      <Seccion
+        titulo="Lo más importante"
+        acciones={<span className="flex flex-wrap items-center gap-3">{selector}<BotonExportar alExportar={exportar} deshabilitado={causas.length === 0} /></span>}
       >
         {causas.length === 0 ? (
-          <p className="px-4 py-10 text-center text-[13px] text-acero">No hay pedidos con causa de retraso registrada en este periodo.</p>
+          <p className="rounded-[6px] border border-borde bg-white px-5 py-10 text-center text-[14px] text-acero">No hay pedidos con causa de retraso registrada en este periodo.</p>
         ) : (
-          <>
-            <Hallazgo>
-              <strong className="font-semibold text-texto">
-                {vitales.length} de {causas.length} causas explican el {formatearPorcentaje(vitales.at(-1)!.acumulado)}% de los pedidos tarde
-              </strong>
-              : {enumerar(vitales.map((c) => c.causa.toLowerCase()))}. Son las primeras a atacar.
-            </Hallazgo>
+          <RejillaCifras>
+            <TarjetaCifra
+              tono="neutro"
+              icono={ListChecks}
+              cifra={formatearPorcentaje(vitales.at(-1)!.acumulado)}
+              unidad="%"
+              titulo={`de los pedidos tarde se explican con ${vitales.length === 1 ? 'una causa' : `${vitales.length} causas`}`}
+              explicacion={`${capitalizar(enumerar(vitales.map((c) => c.causa.toLowerCase())))}. Son las primeras a atacar.`}
+            />
+            <TarjetaCifra
+              tono="retraso"
+              icono={CircleDot}
+              cifra={formatearPorcentaje(causas[0].participacion)}
+              unidad="%"
+              titulo={`de los retrasos son por ${causas[0].causa.toLowerCase()}`}
+              explicacion={`${plural(causas[0].pedidos, 'pedido')} tarde${causas[0].retrasoPromedioDias !== null ? `, con ${causas[0].retrasoPromedioDias.toFixed(1)} días de retraso en promedio` : ''}.`}
+            />
+            <TarjetaCifra
+              tono="neutro"
+              icono={ListChecks}
+              cifra={formatearEntero(total)}
+              titulo="pedidos entregados tarde"
+              explicacion={mes ? `En ${mesConAnio(mes)}, con causa registrada.` : 'En todo el periodo, con causa registrada.'}
+            />
+          </RejillaCifras>
+        )}
+      </Seccion>
+
+      {causas.length > 0 && (
+        <Seccion
+          titulo="¿Por qué se retrasan los pedidos?"
+          ayuda={`Cada barra es una causa, de la que más pesa a la que menos. En negro, las pocas que juntas llegan al ${CORTE_PARETO * 100} %.`}
+          acciones={
+            <Button variant="outline" size="sm" className="h-9 text-[14px]" onClick={() => setVerTabla((v) => !v)} aria-pressed={verTabla}>
+              {verTabla ? 'Ver gráfica' : 'Ver tabla'}
+            </Button>
+          }
+        >
+          <Caja>
             {verTabla ? (
               <TablaDatos columnas={COLUMNAS} filas={causas} clave={(c) => c.causa} />
             ) : (
               <>
                 <div className="hidden sm:block"><GraficaPareto causas={causas} /></div>
                 <div className="sm:hidden"><ListaPareto causas={causas} /></div>
+                <p className="flex flex-wrap gap-x-5 gap-y-1 border-t border-divisor px-5 py-2.5 text-[13px] text-acero">
+                  <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded-[2px] bg-tinta" aria-hidden />Pocas vitales: atacar primero</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded-[2px] bg-borde" aria-hidden />Muchas triviales</span>
+                  <span className="hidden items-center gap-1.5 sm:inline-flex"><span className="h-0.5 w-4 bg-texto" aria-hidden />% acumulado</span>
+                </p>
               </>
             )}
-            {!verTabla && (
-              <p className="flex flex-wrap gap-x-5 gap-y-1 border-t border-divisor px-4 py-2 text-xs text-acero">
-                <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-[1px] bg-tinta" aria-hidden />Pocas vitales</span>
-                <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-[1px] bg-borde" aria-hidden />Muchas triviales</span>
-                <span className="hidden items-center gap-1.5 sm:inline-flex"><span className="h-0.5 w-4 bg-texto" aria-hidden />% acumulado</span>
-              </p>
-            )}
-          </>
-        )}
-      </Panel>
+          </Caja>
+        </Seccion>
+      )}
 
       {causas.length > 0 && (
-        <Panel titulo="Dónde actuar" detalle="Causas en orden de impacto">
-          <TablaDatos columnas={COLUMNAS_ACCION} filas={causas} clave={(c) => c.causa} />
-        </Panel>
+        <Seccion titulo="Qué hacer con cada causa" ayuda="Propuestas para revisar con cada área, en orden de impacto.">
+          <Caja><TablaDatos columnas={COLUMNAS_ACCION} filas={causas} clave={(c) => c.causa} /></Caja>
+        </Seccion>
       )}
-    </div>
+    </>
   );
 }
+
+const capitalizar = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
 const NombreCausa = ({ c }: { c: CausaPareto }) => (
   <span className="inline-flex items-center gap-2 whitespace-nowrap">
@@ -135,10 +157,10 @@ const NombreCausa = ({ c }: { c: CausaPareto }) => (
 const COLUMNAS: Columna<CausaPareto>[] = [
   { encabezado: 'Causa', celda: (c) => <NombreCausa c={c} /> },
   { encabezado: 'Pedidos', alinear: 'derecha', celda: (c) => formatearEntero(c.pedidos) },
-  { encabezado: '%', alinear: 'derecha', celda: (c) => `${formatearPorcentaje(c.participacion)}%` },
+  { encabezado: '% del total', alinear: 'derecha', celda: (c) => `${formatearPorcentaje(c.participacion)}%` },
   { encabezado: 'Acumulado', alinear: 'derecha', celda: (c) => `${formatearPorcentaje(c.acumulado)}%` },
   { encabezado: 'Toneladas', alinear: 'derecha', celda: (c) => formatearToneladas(c.toneladas), soloEscritorio: true },
-  { encabezado: 'Retraso prom.', alinear: 'derecha', celda: (c) => (c.retrasoPromedioDias === null ? '—' : `${c.retrasoPromedioDias.toFixed(1)} d`), soloEscritorio: true },
+  { encabezado: 'Días tarde (prom.)', alinear: 'derecha', celda: (c) => (c.retrasoPromedioDias === null ? '—' : `${c.retrasoPromedioDias.toFixed(1)} d`), soloEscritorio: true },
 ];
 
 const accion = (c: CausaPareto) => ACCION_SUGERIDA[c.causa] ?? 'Analizar los pedidos de esta causa con el área responsable.';
@@ -150,10 +172,10 @@ const COLUMNAS_ACCION: Columna<CausaPareto>[] = [
     celda: (c) => (
       <>
         <NombreCausa c={c} />
-        <span className="mt-0.5 block pl-5.5 text-[12.5px] text-acero lg:hidden">{accion(c)}</span>
+        <span className="mt-0.5 block pl-5.5 text-[13px] text-acero lg:hidden">{accion(c)}</span>
       </>
     ),
   },
-  { encabezado: 'Pedidos', alinear: 'derecha', celda: (c) => formatearEntero(c.pedidos), soloEscritorio: true },
-  { encabezado: 'Acción sugerida', className: 'min-w-56 text-acero', soloEscritorio: true, celda: accion },
+  { encabezado: 'Pedidos tarde', alinear: 'derecha', celda: (c) => formatearEntero(c.pedidos), soloEscritorio: true },
+  { encabezado: 'Qué hacer', className: 'min-w-56', soloEscritorio: true, celda: accion },
 ];

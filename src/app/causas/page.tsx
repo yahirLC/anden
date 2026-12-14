@@ -10,7 +10,7 @@ export default function PaginaCausas() {
     <>
       <EncabezadoPagina
         titulo="Causas de retraso"
-        descripcion="Pareto de las causas registradas en los pedidos entregados tarde. Separa las pocas causas que explican la mayoría de los incumplimientos de las muchas que pesan poco."
+        descripcion="Por qué llegan tarde los pedidos, y cuáles son las pocas causas que, si se atacan, resuelven la mayoría."
       />
       <RequiereDatos archivos={['pedidos']}>
         <VistaCausas />

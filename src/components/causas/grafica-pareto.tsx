@@ -14,12 +14,12 @@ export function GraficaPareto({ causas }: { causas: CausaPareto[] }) {
   const ultimaVital = causas.filter((c) => c.vital).at(-1);
 
   return (
-    <div className="h-72 w-full px-2 pt-4 pb-1" role="img" aria-label={`Pareto de causas: ${causas.map((c) => `${c.causa} ${formatearPorcentaje(c.participacion)}%`).join(', ')}`}>
+    <div className="h-80 w-full px-2 pt-5 pb-1" role="img" aria-label={`Pareto de causas: ${causas.map((c) => `${c.causa} ${formatearPorcentaje(c.participacion)}%`).join(', ')}`}>
       <ResponsiveContainer>
         <ComposedChart data={datos} margin={{ top: 18, right: 16, bottom: 4, left: 0 }} barCategoryGap="28%">
           <CartesianGrid vertical={false} className="stroke-divisor" strokeWidth={1} />
           <XAxis dataKey="causa" tickLine={false} axisLine={false} interval={0} height={44} tick={<EtiquetaCausa />} />
-          <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={(v) => `${v}%`} tickLine={false} axisLine={false} width={52} tick={{ className: 'fill-acero text-xs' }} />
+          <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={(v) => `${v}%`} tickLine={false} axisLine={false} width={52} tick={{ className: 'fill-acero text-[13px]' }} />
           <Tooltip cursor={{ className: 'fill-marcador-tenue' }} content={<TooltipCausa />} isAnimationActive={false} />
           <ReferenceLine
             y={CORTE_PARETO * 100}
@@ -48,11 +48,11 @@ export function GraficaPareto({ causas }: { causas: CausaPareto[] }) {
               dataKey="linea"
               position="right"
               offset={8}
-              className="fill-texto text-xs font-semibold"
+              className="fill-texto text-[13px] font-semibold"
               content={(props) => {
                 const { x, y, index } = props as { x: number; y: number; index: number };
                 if (datos[index]?.causa !== ultimaVital?.causa) return null;
-                return <text x={x - 6} y={y - 10} textAnchor="end" className="fill-texto text-xs font-semibold">Acumulado {formatearPorcentaje(datos[index].acumulado)}%</text>;
+                return <text x={x - 6} y={y - 10} textAnchor="end" className="fill-texto text-[13px] font-semibold">Acumulado {formatearPorcentaje(datos[index].acumulado)}%</text>;
               }}
             />
           </Line>
@@ -74,7 +74,7 @@ function EtiquetaBarra(props: { x?: number | string; y?: number | string; width?
   const texto = `${formatearPorcentaje(Number(props.value ?? 0) / 100)}%`;
   const adentro = alto > 24;
   return (
-    <text x={x + ancho / 2} y={adentro ? y + 15 : y - 6} textAnchor="middle" className={adentro ? 'fill-white text-xs font-medium' : 'fill-texto text-xs'}>
+    <text x={x + ancho / 2} y={adentro ? y + 15 : y - 6} textAnchor="middle" className={adentro ? 'fill-white text-[13px] font-medium' : 'fill-texto text-[13px]'}>
       {texto}
     </text>
   );
@@ -87,7 +87,7 @@ function EtiquetaCausa(props: { x?: number; y?: number; payload?: { value: strin
   const mitad = Math.ceil(palabras.length / 2);
   const renglones = palabras.length > 2 ? [palabras.slice(0, mitad).join(' '), palabras.slice(mitad).join(' ')] : [palabras.join(' ')];
   return (
-    <text x={x} y={y + 12} textAnchor="middle" className="fill-acero text-[11.5px]">
+    <text x={x} y={y + 12} textAnchor="middle" className="fill-texto text-[13px]">
       {renglones.map((r, i) => (
         <tspan key={i} x={x} dy={i === 0 ? 0 : 14}>{r}</tspan>
       ))}
@@ -122,16 +122,16 @@ function TooltipCausa({ active, payload }: { active?: boolean; payload?: { paylo
 /** Versión para pantallas angostas: una fila por causa con su barra y el acumulado. */
 export function ListaPareto({ causas }: { causas: CausaPareto[] }) {
   return (
-    <ol className="px-4 py-3">
+    <ol className="px-5 py-3">
       {causas.map((c) => (
-        <li key={c.causa} className="py-1.5 text-[13px]">
+        <li key={c.causa} className="py-2 text-[14.5px]">
           <div className="flex items-baseline justify-between gap-3">
             <span className={c.vital ? 'font-medium' : 'text-acero'}>{c.causa}</span>
             <span className="tabular-nums">
-              {formatearPorcentaje(c.participacion)}%<span className="ml-2 text-xs text-acero">acum. {formatearPorcentaje(c.acumulado)}%</span>
+              {formatearPorcentaje(c.participacion)}%<span className="ml-2 text-[13px] text-acero">acum. {formatearPorcentaje(c.acumulado)}%</span>
             </span>
           </div>
-          <div className="relative mt-1 h-2 bg-divisor" aria-hidden>
+          <div className="relative mt-1.5 h-2.5 rounded-full bg-divisor overflow-hidden" aria-hidden>
             <span className={c.vital ? 'absolute inset-y-0 left-0 bg-tinta' : 'absolute inset-y-0 left-0 bg-borde'} style={{ width: `${c.participacion * 100}%` }} />
           </div>
         </li>

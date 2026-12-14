@@ -11,7 +11,7 @@ export default function PaginaPedidos() {
     <>
       <EncabezadoPagina
         titulo="Pedidos en riesgo"
-        descripcion="Pedidos abiertos al corte con su semáforo. Abre un pedido para ver qué reglas lo marcan y la evidencia de cada una."
+        descripcion="Todos los pedidos que aún no se entregan, agrupados por urgencia. Toca uno para ver por qué preocupa y qué hacer."
       />
       <RequiereDatos archivos={['pedidos']}>
         {/* La vista lee ?pedido= de la URL; Suspense permite prerenderizar el resto de la página. */}

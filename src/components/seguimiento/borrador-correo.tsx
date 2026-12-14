@@ -21,7 +21,7 @@ export function BorradoresCorreo({ borradores }: { borradores: Borrador[] }) {
   const editar = (cambio: Partial<Borrador>) => setEdiciones((e) => ({ ...e, [activo]: { ...borrador, ...cambio } }));
 
   return (
-    <div className="text-[13px]">
+    <div className="text-[14px]">
       {borradores.length > 1 && (
         <div role="tablist" aria-label="Destinatario" className="mb-3 flex border-b border-borde">
           {borradores.map((b, i) => (
@@ -45,7 +45,7 @@ export function BorradoresCorreo({ borradores }: { borradores: Borrador[] }) {
         Para: <span className="text-texto">{borrador.para}</span>
       </p>
       <label className="mb-2 block">
-        <span className="mb-1 block text-xs text-acero">Asunto</span>
+        <span className="mb-1 block text-[13px] text-acero">Asunto</span>
         <input
           value={borrador.asunto}
           onChange={(e) => editar({ asunto: e.target.value })}
@@ -53,7 +53,7 @@ export function BorradoresCorreo({ borradores }: { borradores: Borrador[] }) {
         />
       </label>
       <label className="block">
-        <span className="mb-1 block text-xs text-acero">Mensaje</span>
+        <span className="mb-1 block text-[13px] text-acero">Mensaje</span>
         <textarea
           value={borrador.cuerpo}
           onChange={(e) => editar({ cuerpo: e.target.value })}

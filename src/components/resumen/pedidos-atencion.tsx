@@ -1,56 +1,33 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { Panel } from '@/components/comunes/panel';
-import { BarraHolgura } from '@/components/pedidos/barra-holgura';
-import { SEMAFORO } from '@/components/pedidos/estado-semaforo';
-import { formatearEntero, plural } from '@/lib/formato';
-import { motivoPrincipal, type PedidoEvaluado, type Semaforo } from '@/lib/riesgo/evaluar';
-import { cn } from '@/lib/utils';
+import { FilaPedido } from '@/components/pedidos/fila-pedido';
+import { plural } from '@/lib/formato';
+import type { PedidoEvaluado } from '@/lib/riesgo/evaluar';
 
-const MAXIMO = 6;
+const MAXIMO = 5;
 
-/** Los pedidos más urgentes, con un enlace directo a su detalle. */
-export function PedidosAtencion({ evaluados, conteo }: { evaluados: PedidoEvaluado[]; conteo: Record<Semaforo, number> }) {
+/** Los pedidos más urgentes: por dónde empezar el día. */
+export function PedidosAtencion({ evaluados }: { evaluados: PedidoEvaluado[] }) {
   const requieren = evaluados.filter((e) => e.semaforo !== 'en-tiempo');
   const visibles = requieren.slice(0, MAXIMO);
 
   return (
-    <Panel
-      titulo="Pedidos que requieren atención"
-      detalle={`${conteo.retrasado} retrasados · ${conteo['en-riesgo']} en riesgo · de ${formatearEntero(evaluados.length)} abiertos`}
-    >
+    <div className="overflow-hidden rounded-[6px] border border-borde bg-white">
       {visibles.length === 0 ? (
-        <p className="px-4 py-8 text-center text-[13px] text-acero">Ningún pedido abierto está retrasado ni en riesgo al corte.</p>
+        <p className="px-5 py-10 text-center text-[15px] text-acero">Ningún pedido abierto está retrasado ni en riesgo.</p>
       ) : (
-        <ul>
-          {visibles.map((e) => {
-            const motivo = motivoPrincipal(e);
-            return (
-              <li key={e.pedido.documentoVentas} className="border-b border-divisor last:border-b-0">
-                <Link
-                  href={`/pedidos?pedido=${e.pedido.documentoVentas}`}
-                  className="grid grid-cols-[5px_1fr_auto] items-center gap-x-3 pr-4 transition-colors hover:bg-marcador-tenue focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tinta"
-                >
-                  <span className={cn('h-full min-h-12 self-stretch', SEMAFORO[e.semaforo].fondo)} aria-hidden />
-                  <span className="min-w-0 py-2">
-                    <span className="flex items-baseline gap-2 text-[13px]">
-                      <span className="font-semibold">{e.pedido.documentoVentas}</span>
-                      <span className="truncate">{e.pedido.cliente}</span>
-                      <span className="sr-only">{SEMAFORO[e.semaforo].etiqueta}</span>
-                    </span>
-                    {motivo && <span className="block truncate text-[12.5px] text-acero">{motivo.titulo}: {motivo.evidencia}</span>}
-                  </span>
-                  <BarraHolgura dias={e.holguraDias} semaforo={e.semaforo} ocultarBarraEnCelular />
-                </Link>
-              </li>
-            );
-          })}
+        <ul className="divide-y divide-divisor">
+          {visibles.map((e) => (
+            <li key={e.pedido.documentoVentas}>
+              <FilaPedido evaluado={e} compacta href={`/pedidos?pedido=${e.pedido.documentoVentas}`} />
+            </li>
+          ))}
         </ul>
       )}
-      <Link href="/pedidos" className="flex items-center justify-between border-t border-borde px-4 py-2.5 text-[13px] enlace hover:bg-marcador-tenue">
-        {requieren.length > MAXIMO ? `Ver los ${plural(requieren.length, 'pedido')} que requieren atención` : 'Ver todos los pedidos abiertos'}
+      <Link href="/pedidos" className="flex items-center justify-between border-t border-borde px-5 py-3 text-[14px] font-medium hover:bg-fondo">
+        <span className="enlace">{requieren.length > MAXIMO ? `Ver los ${plural(requieren.length, 'pedido')} que necesitan atención` : 'Ver todos los pedidos abiertos'}</span>
         <ArrowRight className="size-4" aria-hidden />
       </Link>
-    </Panel>
+    </div>
   );
 }

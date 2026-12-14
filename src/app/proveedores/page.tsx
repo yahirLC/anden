@@ -10,7 +10,7 @@ export default function PaginaProveedores() {
     <>
       <EncabezadoPagina
         titulo="Proveedores y transportistas"
-        descripcion="Ranking de cumplimiento, del más bajo al más alto, y días promedio de retraso. Al transportista solo se le mide el tránsito: un embarque tardío por planta no se le carga."
+        descripcion="Quién cumple y quién no: los proveedores que nos surten material y los transportistas que llevan los pedidos al cliente."
       />
       <RequiereDatos archivos={['ordenesCompra', 'entregas']}>
         <VistaDesempeno />

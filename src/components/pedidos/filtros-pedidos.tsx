@@ -29,8 +29,8 @@ export function FiltrosPedidos({ filtros, alCambiar, conteo, clientes, productos
   const hayFiltros = filtros.cliente !== '' || filtros.producto !== '' || filtros.busqueda !== '' || filtros.estado !== 'todos';
 
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-2">
-      <div role="radiogroup" aria-label="Estado" className="flex w-full overflow-x-auto rounded-[3px] border border-borde bg-white sm:w-auto">
+    <div className="mb-4 flex flex-wrap items-center gap-2.5">
+      <div role="radiogroup" aria-label="Estado" className="flex w-full overflow-x-auto rounded-[4px] border border-borde bg-white sm:w-auto">
         {(['todos', ...ORDEN_SEMAFORO] as FiltroEstado[]).map((estado) => {
           const activo = filtros.estado === estado;
           const Icono = estado === 'todos' ? null : SEMAFORO[estado].icono;
@@ -41,11 +41,11 @@ export function FiltrosPedidos({ filtros, alCambiar, conteo, clientes, productos
               aria-checked={activo}
               onClick={() => cambiar({ estado })}
               className={cn(
-                'flex flex-1 items-center justify-center gap-1.5 border-l border-borde px-2 py-1.5 sm:flex-none sm:px-3 text-[13px] whitespace-nowrap first:border-l-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tinta',
+                'flex flex-1 items-center justify-center gap-1.5 border-l border-borde px-2 py-2 sm:flex-none sm:px-3.5 text-[14.5px] whitespace-nowrap first:border-l-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tinta',
                 activo ? 'bg-grafito text-white' : 'text-texto hover:bg-fondo',
               )}
             >
-              {Icono && <Icono className={cn('hidden size-3.5 sm:block', activo ? 'text-white' : SEMAFORO[estado as Semaforo].trazo)} strokeWidth={2} aria-hidden />}
+              {Icono && <Icono className={cn('hidden size-4 sm:block', activo ? 'text-white' : SEMAFORO[estado as Semaforo].trazo)} strokeWidth={2} aria-hidden />}
               {estado === 'todos' ? 'Todos' : SEMAFORO[estado].etiqueta}
               <span className={cn('tabular-nums', activo ? 'text-grafito-texto' : 'text-acero')}>{formatearEntero(conteo[estado])}</span>
             </button>
@@ -58,18 +58,18 @@ export function FiltrosPedidos({ filtros, alCambiar, conteo, clientes, productos
 
       <label className="relative flex basis-full items-center sm:max-w-64 sm:min-w-48 sm:flex-1 sm:basis-auto">
         <span className="sr-only">Buscar pedido, cliente o material</span>
-        <Search className="pointer-events-none absolute left-2.5 size-3.5 text-acero" aria-hidden />
+        <Search className="pointer-events-none absolute left-3 size-4 text-acero" aria-hidden />
         <input
           type="search"
           value={filtros.busqueda}
           onChange={(e) => cambiar({ busqueda: e.target.value })}
           placeholder="Pedido, cliente o material"
-          className="h-8 w-full rounded-[3px] border border-borde bg-white pr-2 pl-8 text-[13px] placeholder:text-acero focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-tinta"
+          className="h-10 w-full rounded-[4px] border border-borde bg-white pr-2 pl-9 text-[14.5px] placeholder:text-acero focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-tinta"
         />
       </label>
 
       {hayFiltros && (
-        <button onClick={() => alCambiar(FILTROS_INICIALES)} className="flex items-center gap-1 px-1 text-[13px] enlace">
+        <button onClick={() => alCambiar(FILTROS_INICIALES)} className="flex items-center gap-1 px-1 text-[14px] enlace">
           <X className="size-3.5" aria-hidden />
           Quitar filtros
         </button>
@@ -87,7 +87,7 @@ function Selector({ etiqueta, valor, opciones, todos, alCambiar }: { etiqueta: s
         value={valor}
         onChange={(e) => alCambiar(e.target.value)}
         className={cn(
-          'h-8 w-full rounded-[3px] sm:max-w-56 border border-borde bg-white px-2 text-[13px] focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-tinta',
+          'h-10 w-full rounded-[4px] sm:max-w-60 border border-borde bg-white px-2.5 text-[14.5px] focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-tinta',
           valor === '' ? 'text-acero' : 'text-texto',
         )}
       >

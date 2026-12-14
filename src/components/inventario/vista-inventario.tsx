@@ -1,31 +1,33 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { SearchX } from 'lucide-react';
+import { ClipboardList, PackageMinus, SearchX, Target, Warehouse } from 'lucide-react';
 import { BarraMeta } from '@/components/comunes/barra-meta';
 import { BotonExportar } from '@/components/comunes/boton-exportar';
 import { COLUMNAS_ALMACENES, COLUMNAS_CONCILIACION } from '@/lib/exportar/columnas';
 import { exportarExcel, filtrosActivos, nombreArchivo } from '@/lib/exportar/excel';
 import { EstadoVacio } from '@/components/comunes/estado-vacio';
-import { Panel } from '@/components/comunes/panel';
-import { Hallazgo, TablaDatos, type Columna } from '@/components/comunes/tabla-datos';
+import { Seccion } from '@/components/comunes/seccion';
+import { RejillaCifras, TarjetaCifra } from '@/components/comunes/tarjeta-cifra';
+import { Caja, TablaDatos, type Columna } from '@/components/comunes/tabla-datos';
+import { estadoContraMeta } from '@/lib/indicadores/contra-meta';
 import { useAnalisis } from '@/lib/estado/analisis-contexto';
 import type { RenglonConciliacion } from '@/lib/indicadores/inventario';
 import { METAS } from '@/lib/indicadores/metas';
 import {
   CRITERIOS_RECUENTO, DESCRIPCION_MOTIVO_RECUENTO, concentracionDiferencias, motivoRecuento, type ResumenAlmacen,
 } from '@/lib/indicadores/recuento';
-import { formatearEntero, formatearPorcentaje, formatearToneladas, formatearUsd, plural } from '@/lib/formato';
+import { formatearEntero, formatearPorcentaje, formatearToneladas, formatearUsd, plural, usdCompacto } from '@/lib/formato';
 import { cn } from '@/lib/utils';
-import { FranjaInventario } from './franja-inventario';
 
 type Alcance = 'recontar' | 'diferencias' | 'todos';
 const ALCANCES: { valor: Alcance; etiqueta: string }[] = [
-  { valor: 'recontar', etiqueta: 'A recontar' },
+  { valor: 'recontar', etiqueta: 'Por recontar' },
   { valor: 'diferencias', etiqueta: 'Con diferencia' },
   { valor: 'todos', etiqueta: 'Todos' },
 ];
 const RENGLONES_CONCENTRACION = 10;
+const TONO_META = { cumple: 'ok', cerca: 'riesgo', bajo: 'retraso' } as const;
 
 export function VistaInventario() {
   const analisis = useAnalisis();
@@ -62,27 +64,71 @@ export function VistaInventario() {
       ],
     );
 
+  const tasa = inventario.exactitud.tasa ?? 0;
+  const neto = inventario.almacenes.reduce((suma, a) => suma + a.netoUsd, 0);
+  const faltanteTotal = inventario.almacenes.reduce((suma, a) => suma + a.faltanteUsd, 0);
+  const aRecontar = inventario.renglones.filter((r) => motivoRecuento(r) !== null).length;
+  const [peor] = inventario.almacenes;
+  const peorBajoMeta = peor && peor.exactitud < METAS.exactitudInventario ? peor : null;
+  const netoCompacto = usdCompacto(neto);
+
   return (
-    <div className="grid grid-cols-1 gap-4">
-      <FranjaInventario inventario={inventario} />
+    <>
+      <Seccion titulo="Lo más importante">
+        <RejillaCifras columnas={4}>
+          <TarjetaCifra
+            tono={TONO_META[estadoContraMeta(tasa, METAS.exactitudInventario)]}
+            icono={Target}
+            cifra={formatearPorcentaje(tasa)}
+            unidad="%"
+            titulo="de los materiales cuadran"
+            explicacion={`${formatearEntero(inventario.exactitud.cuadran)} de ${formatearEntero(inventario.exactitud.total)} coinciden con SAP. La meta es ${METAS.exactitudInventario * 100} %.`}
+          />
+          <TarjetaCifra
+            tono={neto < 0 ? 'retraso' : 'neutro'}
+            icono={PackageMinus}
+            cifra={netoCompacto.cifra}
+            unidad={netoCompacto.unidad}
+            titulo={neto < 0 ? 'faltan en piso contra SAP' : 'de diferencia neta'}
+            explicacion="Valor de lo contado menos lo que dice el sistema, todos los almacenes."
+          />
+          {peorBajoMeta ? (
+            <TarjetaCifra
+              tono="retraso"
+              icono={Warehouse}
+              cifra={formatearPorcentaje(peorBajoMeta.exactitud)}
+              unidad="%"
+              titulo={`cuadra el almacén ${peorBajoMeta.almacen}${peorBajoMeta.nombre ? ` (${peorBajoMeta.nombre})` : ''}`}
+              explicacion={faltanteTotal < 0 && peorBajoMeta.faltanteUsd < 0 ? `Es el peor y tiene el ${formatearPorcentaje(peorBajoMeta.faltanteUsd / faltanteTotal)} % de todo el faltante.` : 'Es el almacén con menor exactitud.'}
+            />
+          ) : (
+            <TarjetaCifra tono="ok" icono={Warehouse} cifra="Todos" titulo="los almacenes cumplen la meta" explicacion={`Meta de ${METAS.exactitudInventario * 100} % de exactitud.`} />
+          )}
+          <TarjetaCifra
+            tono={aRecontar > 0 ? 'riesgo' : 'ok'}
+            icono={ClipboardList}
+            cifra={formatearEntero(aRecontar)}
+            titulo={aRecontar === 1 ? 'material por recontar' : 'materiales por recontar'}
+            explicacion={concentracion ? `Los primeros ${RENGLONES_CONCENTRACION} suman el ${formatearPorcentaje(concentracion.proporcion)} % del valor de las diferencias.` : 'Están en la lista de abajo.'}
+          />
+        </RejillaCifras>
+      </Seccion>
 
-      <Panel titulo="Exactitud por almacén" detalle={`Renglones que cuadran dentro de ±1% · meta ${METAS.exactitudInventario * 100}%`}>
-        <HallazgoAlmacen almacenes={inventario.almacenes} />
-        <TablaDatos columnas={COLUMNAS_ALMACEN} filas={inventario.almacenes} clave={(a) => a.almacen} resaltar={(a) => a.almacen === almacen} />
-      </Panel>
-
-      <Panel
-        titulo="Materiales a recontar"
-        detalle={`Diferencia de ${formatearUsd(CRITERIOS_RECUENTO.valorMinimoUsd)} o ${CRITERIOS_RECUENTO.diferenciaRelativaMinima * 100}% o más, o material en una sola fuente`}
+      <Seccion
+        titulo="¿Qué almacén cuadra mejor?"
+        ayuda={`Porcentaje de materiales donde lo contado coincide con SAP. La raya negra es la meta (${METAS.exactitudInventario * 100} %). En rojo, lo que falta en piso.`}
       >
-        {concentracion && (
-          <Hallazgo>
-            Los {RENGLONES_CONCENTRACION} renglones con mayor diferencia concentran el{' '}
-            <strong className="font-semibold text-texto">{formatearPorcentaje(concentracion.proporcion)}%</strong> del valor de todas las diferencias ({formatearUsd(concentracion.total)} en valor absoluto). Recontar esos primero.
-          </Hallazgo>
-        )}
-        <div className="flex flex-wrap items-center gap-2 border-b border-divisor px-4 py-2.5">
-          <div role="radiogroup" aria-label="Qué renglones mostrar" className="flex rounded-[3px] border border-borde">
+        <Caja>
+          <TablaDatos columnas={COLUMNAS_ALMACEN} filas={inventario.almacenes} clave={(a) => a.almacen} resaltar={(a) => a.almacen === almacen} />
+        </Caja>
+      </Seccion>
+
+      <Seccion
+        titulo="Materiales para volver a contar"
+        ayuda={`Se recuenta si la diferencia vale ${formatearUsd(CRITERIOS_RECUENTO.valorMinimoUsd)} o más, si es de ${CRITERIOS_RECUENTO.diferenciaRelativaMinima * 100} % o más, o si el material solo aparece en una de las dos fuentes.`}
+      >
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <div role="radiogroup" aria-label="Qué materiales mostrar" className="flex overflow-hidden rounded-[6px] border border-borde bg-white">
             {ALCANCES.map(({ valor, etiqueta }) => (
               <button
                 key={valor}
@@ -90,8 +136,8 @@ export function VistaInventario() {
                 aria-checked={alcance === valor}
                 onClick={() => setAlcance(valor)}
                 className={cn(
-                  'border-l border-borde px-3 py-1 text-[13px] first:border-l-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tinta',
-                  alcance === valor ? 'bg-grafito text-white' : 'hover:bg-fondo',
+                  'border-l border-borde px-3.5 py-2 text-[14.5px] first:border-l-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tinta',
+                  alcance === valor ? 'bg-grafito text-white' : 'hover:bg-divisor/60',
                 )}
               >
                 {etiqueta}
@@ -103,7 +149,7 @@ export function VistaInventario() {
             <select
               value={almacen}
               onChange={(e) => setAlmacen(e.target.value)}
-              className={cn('h-8 rounded-[3px] border border-borde bg-white px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-tinta', almacen === '' && 'text-acero')}
+              className={cn('h-10 rounded-[6px] border border-borde bg-white px-3 text-[14.5px] focus-visible:outline-2 focus-visible:outline-tinta', almacen === '' && 'text-acero')}
             >
               <option value="">Todos los almacenes</option>
               {inventario.almacenes.map((a) => (
@@ -111,23 +157,24 @@ export function VistaInventario() {
               ))}
             </select>
           </label>
-          <span className="ml-auto flex items-center gap-3 text-[12.5px] text-acero">
-            {plural(visibles.length, 'renglón', 'renglones')}
+          <span className="ml-auto flex items-center gap-3 text-[14px] text-acero">
+            {plural(visibles.length, 'material', 'materiales')}
             <BotonExportar alExportar={exportar} deshabilitado={visibles.length === 0} />
           </span>
         </div>
         {visibles.length === 0 ? (
           <EstadoVacio
-            className="rounded-none border-0"
             icono={SearchX}
-            titulo={alcance === 'recontar' ? 'Nada que recontar' : 'Sin renglones con este filtro'}
-            descripcion={alcance === 'recontar' ? 'Ninguna diferencia de este almacén rebasa los criterios de recuento.' : 'Cambia el almacén o el tipo de renglones.'}
+            titulo={alcance === 'recontar' ? 'Nada que recontar' : 'Sin materiales con este filtro'}
+            descripcion={alcance === 'recontar' ? 'Ninguna diferencia de este almacén rebasa los criterios de recuento.' : 'Cambia el almacén o el tipo de materiales.'}
           />
         ) : (
-          <TablaDatos columnas={columnasRenglon(nombreAlmacen)} filas={visibles} clave={(r) => `${r.material}|${r.almacen}`} />
+          <Caja>
+            <TablaDatos columnas={columnasRenglon(nombreAlmacen)} filas={visibles} clave={(r) => `${r.material}|${r.almacen}`} />
+          </Caja>
         )}
-      </Panel>
-    </div>
+      </Seccion>
+    </>
   );
 }
 
@@ -146,17 +193,17 @@ const COLUMNAS_ALMACEN: Columna<ResumenAlmacen>[] = [
     encabezado: 'Almacén',
     celda: (a) => (
       <>
-        <span className="font-semibold">{a.almacen}</span>
-        {a.nombre && <span className="ml-2 text-acero">{a.nombre}</span>}
+        <span className="block font-medium">{a.almacen}</span>
+        {a.nombre && <span className="block text-[13px] text-acero">{a.nombre}</span>}
       </>
     ),
   },
-  { encabezado: 'Renglones', alinear: 'derecha', celda: (a) => `${formatearEntero(a.cuadran)} de ${formatearEntero(a.renglones)}`, soloEscritorio: true },
-  { encabezado: 'Exactitud', celda: (a) => <BarraMeta tasa={a.exactitud} meta={METAS.exactitudInventario} /> },
-  { encabezado: 'Faltante', alinear: 'derecha', celda: (a) => usdConColor(a.faltanteUsd), soloEscritorio: true },
-  { encabezado: 'Sobrante', alinear: 'derecha', celda: (a) => (a.sobranteUsd === 0 ? '—' : formatearUsd(a.sobranteUsd)), soloEscritorio: true },
-  { encabezado: 'Neto', alinear: 'derecha', celda: (a) => <strong className="font-semibold">{usdConColor(a.netoUsd)}</strong> },
-  { encabezado: 'A recontar', alinear: 'derecha', celda: (a) => formatearEntero(a.aRecontar) },
+  { encabezado: 'Materiales que cuadran', alinear: 'derecha', celda: (a) => `${formatearEntero(a.cuadran)} de ${formatearEntero(a.renglones)}`, soloEscritorio: true },
+  { encabezado: 'Cuadran', celda: (a) => <BarraMeta tasa={a.exactitud} meta={METAS.exactitudInventario} /> },
+  { encabezado: 'Falta en piso', alinear: 'derecha', celda: (a) => usdConColor(a.faltanteUsd), soloEscritorio: true },
+  { encabezado: 'Sobra en piso', alinear: 'derecha', celda: (a) => (a.sobranteUsd === 0 ? '—' : formatearUsd(a.sobranteUsd)), soloEscritorio: true },
+  { encabezado: 'Diferencia neta', alinear: 'derecha', celda: (a) => <strong className="font-semibold">{usdConColor(a.netoUsd)}</strong> },
+  { encabezado: 'Por recontar', alinear: 'derecha', celda: (a) => formatearEntero(a.aRecontar), soloEscritorio: true },
 ];
 
 function cantidad(valor: number | null, unidad: string | null) {
@@ -173,15 +220,15 @@ function columnasRenglon(nombreAlmacen: Map<string, string | null>): Columna<Ren
       celda: (r) => (
         <>
           <span className="block font-medium">{r.material}</span>
-          <span className="ancho-condensado block truncate text-[12.5px] text-acero" title={r.textoBreve}>
+          <span className="block truncate text-[13px] text-acero" title={r.textoBreve}>
             <span className="lg:hidden">{r.almacen} · </span>
             {r.textoBreve}
           </span>
         </>
       ),
     },
-    { encabezado: 'Sistema', alinear: 'derecha', celda: (r) => cantidad(r.cantidadSistema, r.unidad), soloEscritorio: true },
-    { encabezado: 'Físico', alinear: 'derecha', celda: (r) => (r.cantidadFisica === null ? <span className="text-acero">Sin conteo</span> : cantidad(r.cantidadFisica, r.unidad)), soloEscritorio: true },
+    { encabezado: 'En SAP', alinear: 'derecha', celda: (r) => cantidad(r.cantidadSistema, r.unidad), soloEscritorio: true },
+    { encabezado: 'Contado', alinear: 'derecha', celda: (r) => (r.cantidadFisica === null ? <span className="text-acero">Sin conteo</span> : cantidad(r.cantidadFisica, r.unidad)), soloEscritorio: true },
     {
       encabezado: 'Diferencia',
       alinear: 'derecha',
@@ -189,40 +236,25 @@ function columnasRenglon(nombreAlmacen: Map<string, string | null>): Columna<Ren
         r.cantidadSistema === null || r.cantidadFisica === null ? '—' : (
           <>
             <span className="block">{r.diferencia > 0 ? '+' : r.diferencia < 0 ? '−' : ''}{cantidad(Math.abs(r.diferencia), r.unidad)}</span>
-            {r.diferenciaRelativa !== null && <span className="block text-[12.5px] text-acero">{r.diferenciaRelativa > 0 ? '+' : r.diferenciaRelativa < 0 ? '−' : ''}{formatearPorcentaje(Math.abs(r.diferenciaRelativa))}%</span>}
+            {r.diferenciaRelativa !== null && <span className="block text-[13px] text-acero">{r.diferenciaRelativa > 0 ? '+' : r.diferenciaRelativa < 0 ? '−' : ''}{formatearPorcentaje(Math.abs(r.diferenciaRelativa))}%</span>}
           </>
         ),
     },
     {
-      encabezado: 'Valor',
+      encabezado: 'Valor (USD)',
       alinear: 'derecha',
       celda: (r) =>
         r.valorDiferencia !== null ? usdConColor(Math.round(r.valorDiferencia))
           : <span className="text-acero">{r.cantidadSistema === null ? 'Sin precio' : '—'}</span>,
     },
     {
-      encabezado: 'Motivo',
+      encabezado: 'Por qué',
       soloEscritorio: true,
-      className: 'text-[12.5px] text-acero',
+      className: 'text-[13px] text-acero',
       celda: (r) => {
         const motivo = motivoRecuento(r);
         return motivo ? DESCRIPCION_MOTIVO_RECUENTO[motivo] : r.cuadra ? 'Cuadra' : 'Diferencia menor';
       },
     },
   ];
-}
-
-function HallazgoAlmacen({ almacenes }: { almacenes: ResumenAlmacen[] }) {
-  const [peor] = almacenes;
-  if (!peor || peor.exactitud >= METAS.exactitudInventario) return <Hallazgo>Todos los almacenes cumplen la meta de exactitud.</Hallazgo>;
-  const faltanteTotal = almacenes.reduce((suma, a) => suma + a.faltanteUsd, 0);
-  const resto = almacenes.slice(1);
-  const rango = resto.length > 0 ? `${formatearPorcentaje(Math.min(...resto.map((a) => a.exactitud)))}–${formatearPorcentaje(Math.max(...resto.map((a) => a.exactitud)))}%` : null;
-  return (
-    <Hallazgo>
-      <strong className="font-semibold text-texto">{peor.almacen}{peor.nombre ? ` ${peor.nombre}` : ''}</strong>: {formatearPorcentaje(peor.exactitud)}% de exactitud
-      {rango && <> (los demás, {rango})</>}
-      {faltanteTotal < 0 && peor.faltanteUsd < 0 && <> y el {formatearPorcentaje(peor.faltanteUsd / faltanteTotal)}% del faltante en valor</>}.
-    </Hallazgo>
-  );
 }

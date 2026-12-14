@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-/** Contenedor con borde de 1 px y encabezado: la unidad básica de las vistas. */
+/** Tarjeta con borde de 1 px y un encabezado: título arriba y, debajo, cómo leerla. */
 export function Panel({
   titulo,
   detalle,
@@ -16,12 +16,12 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={cn('min-w-0 rounded-[4px] border border-borde bg-white', className)}>
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-borde px-4 py-3">
-        <h2 className="text-[14.5px] font-semibold">
-          {titulo}
-          {detalle && <span className="ml-2 text-[12.5px] font-normal text-acero">{detalle}</span>}
-        </h2>
+    <section className={cn('min-w-0 rounded-[6px] border border-borde bg-white', className)}>
+      <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-borde px-5 py-3.5">
+        <div className="min-w-0">
+          <h2 className="text-[16px] leading-snug font-semibold">{titulo}</h2>
+          {detalle && <p className="mt-0.5 text-[13.5px] leading-snug text-acero">{detalle}</p>}
+        </div>
         {acciones}
       </header>
       {children}

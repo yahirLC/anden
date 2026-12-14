@@ -40,15 +40,14 @@ export function GraficaOtifMensual({ mensual }: { mensual: OtifMensual[] }) {
 
   return (
     <Panel
-      titulo="OTIF mensual vs meta"
-      detalle="por mes de fecha prometida"
+      titulo={peor ? tituloPeorMes(peor) : 'OTIF por mes'}
+      detalle={peor ? detallePeorMes(peor) : 'Por mes de fecha prometida.'}
       acciones={
-        <Button variant="ghost" size="sm" className="-my-1 h-7 px-2 text-xs enlace" onClick={() => setVerTabla((v) => !v)} aria-pressed={verTabla}>
+        <Button variant="ghost" size="sm" className="-my-1 h-8 shrink-0 px-2 text-[13px] enlace" onClick={() => setVerTabla((v) => !v)} aria-pressed={verTabla}>
           {verTabla ? 'Ver gráfica' : 'Ver tabla'}
         </Button>
       }
     >
-      {peor && <HallazgoPeorMes mes={peor} />}
       {verTabla ? (
         <TablaMensual datos={datos} />
       ) : (
@@ -81,22 +80,16 @@ function peorMes(mensual: OtifMensual[]): OtifMensual | null {
 }
 
 /** El hallazgo se calcula, no se escribe a mano: cambia con los archivos que suba el usuario. */
-function HallazgoPeorMes({ mes }: { mes: OtifMensual }) {
-  const tasa = mes.medicion.tasaOtif!;
-  const causa = causaPrincipal(mes.incumplidos);
+function tituloPeorMes(mes: OtifMensual): string {
   const nombre = nombreMes(mes.mes);
-  return (
-    <p className="border-b border-divisor px-4 py-2.5 text-[13px]">
-      <strong className="font-semibold">{nombre[0].toUpperCase() + nombre.slice(1)}: {formatearPorcentaje(tasa)}%</strong>
-      <span className="text-acero">, {((METAS.otif - tasa) * 100).toFixed(1)} pts bajo la meta. </span>
-      {causa && (
-        <span className="text-acero">
-          El {formatearPorcentaje(causa.participacion).replace('.0', '')}% de sus incumplimientos con causa registrada fue por{' '}
-          <span className="text-texto">{causa.causa.toLowerCase()}</span>.
-        </span>
-      )}
-    </p>
-  );
+  return `${nombre[0].toUpperCase() + nombre.slice(1)} fue el peor mes: ${formatearPorcentaje(mes.medicion.tasaOtif!)} %`;
+}
+
+function detallePeorMes(mes: OtifMensual): string {
+  const causa = causaPrincipal(mes.incumplidos);
+  const brecha = `${((METAS.otif - mes.medicion.tasaOtif!) * 100).toFixed(1)} puntos bajo la meta.`;
+  if (!causa) return brecha;
+  return `${brecha} La causa principal fue ${causa.causa.toLowerCase()} (${formatearPorcentaje(causa.participacion).replace('.0', '')} % de sus fallas).`;
 }
 
 function TooltipMes({ active, payload }: { active: boolean | undefined; payload: { payload: Barra }[] }) {

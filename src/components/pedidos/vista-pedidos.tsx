@@ -13,12 +13,13 @@ import { formatearEntero, plural } from '@/lib/formato';
 import { DetallePedido } from './detalle-pedido';
 import { FILTROS_INICIALES, FiltrosPedidos, type FiltroEstado, type Filtros } from './filtros-pedidos';
 import { SEMAFORO } from './estado-semaforo';
-import { TablaPedidos } from './tabla-pedidos';
+import { ListaPedidos } from './lista-pedidos';
 
 export function VistaPedidos() {
   const analisis = useAnalisis();
-  const [filtros, setFiltros] = useState<Filtros>(FILTROS_INICIALES);
   const parametros = useSearchParams();
+  // ?estado= permite llegar ya filtrado desde el Resumen.
+  const [filtros, setFiltros] = useState<Filtros>(() => ({ ...FILTROS_INICIALES, estado: estadoDeUrl(parametros.get('estado')) }));
   const router = useRouter();
   const ruta = usePathname();
 
@@ -56,32 +57,40 @@ export function VistaPedidos() {
     <>
       <FiltrosPedidos filtros={filtros} alCambiar={setFiltros} conteo={conteo} clientes={opciones.clientes} productos={opciones.productos} />
 
-      <section className="rounded-[4px] border border-borde bg-white">
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-borde px-4 py-2 text-[12.5px] text-acero">
-          <span>
-            {visibles.length === evaluados.length
-              ? `${plural(evaluados.length, 'pedido abierto', 'pedidos abiertos')}`
-              : `${formatearEntero(visibles.length)} de ${plural(evaluados.length, 'pedido abierto', 'pedidos abiertos')}`}
-            {' · '}ordenados por urgencia
-          </span>
-          {analisis.riesgo.reglasOmitidas.length > 0 && <span className="text-texto">{analisis.riesgo.reglasOmitidas.join(' ')}</span>}
-          <BotonExportar alExportar={exportar} deshabilitado={visibles.length === 0} />
-        </header>
-        {visibles.length === 0 ? (
-          <EstadoVacio
-            className="rounded-none border-0"
-            icono={SearchX}
-            titulo={evaluados.length === 0 ? 'No hay pedidos abiertos' : 'Ningún pedido coincide con los filtros'}
-            descripcion={evaluados.length === 0 ? 'Todos los pedidos del archivo ya se entregaron.' : 'Cambia el estado, el cliente, el producto o la búsqueda, o quita los filtros.'}
-          />
-        ) : (
-          <TablaPedidos evaluados={visibles} seleccionado={documento} alSeleccionar={abrir} />
-        )}
-      </section>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 text-[14px] text-acero">
+        <span>
+          {visibles.length === evaluados.length
+            ? `${plural(evaluados.length, 'pedido abierto', 'pedidos abiertos')}, del más urgente al menos urgente`
+            : `${formatearEntero(visibles.length)} de ${plural(evaluados.length, 'pedido abierto', 'pedidos abiertos')}`}
+        </span>
+        {analisis.riesgo.reglasOmitidas.length > 0 && <span className="text-texto">{analisis.riesgo.reglasOmitidas.join(' ')}</span>}
+        <BotonExportar alExportar={exportar} deshabilitado={visibles.length === 0} />
+      </div>
+
+      {visibles.length === 0 ? (
+        <EstadoVacio
+          icono={SearchX}
+          titulo={evaluados.length === 0 ? 'No hay pedidos abiertos' : 'Ningún pedido coincide con los filtros'}
+          descripcion={evaluados.length === 0 ? 'Todos los pedidos del archivo ya se entregaron.' : 'Cambia el estado, el cliente, el producto o la búsqueda, o quita los filtros.'}
+        />
+      ) : (
+        <ListaPedidos
+          evaluados={visibles}
+          seleccionado={documento}
+          alSeleccionar={abrir}
+          plegarEnTiempo={filtros.estado === 'todos' && filtros.busqueda === '' && filtros.cliente === '' && filtros.producto === ''}
+        />
+      )}
 
       <DetallePedido evaluado={seleccionado} corte={analisis.corte} reglasOmitidas={analisis.riesgo.reglasOmitidas} alCerrar={cerrar} />
     </>
   );
+}
+
+const ESTADOS_VALIDOS: FiltroEstado[] = ['todos', 'retrasado', 'en-riesgo', 'en-tiempo'];
+
+function estadoDeUrl(valor: string | null): FiltroEstado {
+  return ESTADOS_VALIDOS.find((e) => e === valor) ?? 'todos';
 }
 
 function filtrar(evaluados: PedidoEvaluado[], { estado, cliente, producto, busqueda }: Filtros): PedidoEvaluado[] {

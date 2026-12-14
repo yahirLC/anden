@@ -10,7 +10,7 @@ export default function PaginaInventario() {
     <>
       <EncabezadoPagina
         titulo="Conciliación de inventario"
-        descripcion="Conteo físico contra stock en sistema (MB52) por material y almacén. Una diferencia negativa es faltante: hay menos en piso que en SAP."
+        descripcion="Compara lo que se contó en piso contra lo que dice SAP (MB52), y te dice qué materiales volver a contar."
       />
       <RequiereDatos archivos={['stockSistema', 'conteoFisico']}>
         <VistaInventario />
