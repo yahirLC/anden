@@ -167,7 +167,7 @@ function RenglonOc({ oc, corte }: { oc: OrdenCompra; corte: Date }) {
 function ReglaCompleta({ reglasOmitidas }: { reglasOmitidas: string[] }) {
   return (
     <details className="group px-5 py-4 text-[13px]">
-      <summary className="flex cursor-pointer list-none items-center gap-2 text-cobalto">
+      <summary className="flex cursor-pointer list-none items-center gap-2 enlace">
         <Info className="size-4" aria-hidden />
         Cómo se calcula el semáforo
       </summary>

@@ -130,7 +130,7 @@ function columnasVencidas(corte: Date, alRedactar: (oc: OrdenCompra) => void): C
       encabezado: 'Pedido',
       celda: (oc) =>
         oc.pedidoVenta ? (
-          <Link href={`/pedidos?pedido=${oc.pedidoVenta}`} className="text-cobalto underline-offset-2 hover:underline">{oc.pedidoVenta}</Link>
+          <Link href={`/pedidos?pedido=${oc.pedidoVenta}`} className="enlace">{oc.pedidoVenta}</Link>
         ) : (
           <span className="text-acero">Almacén</span>
         ),
@@ -140,7 +140,7 @@ function columnasVencidas(corte: Date, alRedactar: (oc: OrdenCompra) => void): C
       celda: (oc) => (
         <button
           onClick={() => alRedactar(oc)}
-          className="inline-flex items-center gap-1.5 whitespace-nowrap text-cobalto hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalto"
+          className="inline-flex items-center gap-1.5 whitespace-nowrap enlace focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tinta"
           aria-label={`Redactar correo a ${oc.proveedor} por la OC ${oc.documentoCompras}`}
         >
           <Mail className="size-3.5" aria-hidden />

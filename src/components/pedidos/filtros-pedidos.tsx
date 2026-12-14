@@ -41,7 +41,7 @@ export function FiltrosPedidos({ filtros, alCambiar, conteo, clientes, productos
               aria-checked={activo}
               onClick={() => cambiar({ estado })}
               className={cn(
-                'flex flex-1 items-center justify-center gap-1.5 border-l border-borde px-2 py-1.5 sm:flex-none sm:px-3 text-[13px] whitespace-nowrap first:border-l-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cobalto',
+                'flex flex-1 items-center justify-center gap-1.5 border-l border-borde px-2 py-1.5 sm:flex-none sm:px-3 text-[13px] whitespace-nowrap first:border-l-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tinta',
                 activo ? 'bg-grafito text-white' : 'text-texto hover:bg-fondo',
               )}
             >
@@ -64,12 +64,12 @@ export function FiltrosPedidos({ filtros, alCambiar, conteo, clientes, productos
           value={filtros.busqueda}
           onChange={(e) => cambiar({ busqueda: e.target.value })}
           placeholder="Pedido, cliente o material"
-          className="h-8 w-full rounded-[3px] border border-borde bg-white pr-2 pl-8 text-[13px] placeholder:text-acero focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-cobalto"
+          className="h-8 w-full rounded-[3px] border border-borde bg-white pr-2 pl-8 text-[13px] placeholder:text-acero focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-tinta"
         />
       </label>
 
       {hayFiltros && (
-        <button onClick={() => alCambiar(FILTROS_INICIALES)} className="flex items-center gap-1 px-1 text-[13px] text-cobalto hover:underline">
+        <button onClick={() => alCambiar(FILTROS_INICIALES)} className="flex items-center gap-1 px-1 text-[13px] enlace">
           <X className="size-3.5" aria-hidden />
           Quitar filtros
         </button>
@@ -87,7 +87,7 @@ function Selector({ etiqueta, valor, opciones, todos, alCambiar }: { etiqueta: s
         value={valor}
         onChange={(e) => alCambiar(e.target.value)}
         className={cn(
-          'h-8 w-full rounded-[3px] sm:max-w-56 border border-borde bg-white px-2 text-[13px] focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-cobalto',
+          'h-8 w-full rounded-[3px] sm:max-w-56 border border-borde bg-white px-2 text-[13px] focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-tinta',
           valor === '' ? 'text-acero' : 'text-texto',
         )}
       >

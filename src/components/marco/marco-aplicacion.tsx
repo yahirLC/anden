@@ -21,7 +21,7 @@ export function MarcoAplicacion({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 flex h-13 items-center justify-between bg-grafito px-4 md:hidden">
         <span className="ancho-marca text-lg text-white">Andén</span>
         <Sheet open={menuAbierto} onOpenChange={setMenuAbierto}>
-          <SheetTrigger className="-mr-2 rounded-sm p-2 text-white focus-visible:outline-2 focus-visible:outline-cobalto" aria-label="Abrir menú">
+          <SheetTrigger className="-mr-2 rounded-sm p-2 text-white focus-visible:outline-2 focus-visible:outline-tinta" aria-label="Abrir menú">
             <Menu className="size-5" />
           </SheetTrigger>
           <SheetContent side="left" className="w-64 border-0 bg-grafito p-0 text-white [&>button]:text-white">

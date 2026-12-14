@@ -124,7 +124,7 @@ function CeldaSinDatos({ etiqueta, falta }: { etiqueta: string; falta: string })
       <p className="ancho-cifra text-[30px] leading-[1.15] text-borde">—</p>
       <p className="mt-2 text-xs text-acero">
         Falta {falta}.{' '}
-        <Link href="/datos" className="text-cobalto underline-offset-2 hover:underline">Cargar</Link>
+        <Link href="/datos" className="enlace">Cargar</Link>
       </p>
     </div>
   );

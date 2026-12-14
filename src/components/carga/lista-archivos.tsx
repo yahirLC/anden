@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils';
 function colorFranja(archivo: EstadoArchivo): string {
   switch (archivo.estado) {
     case 'pendiente': return 'bg-borde';
-    case 'leyendo': return 'bg-cobalto';
+    case 'leyendo': return 'bg-tinta';
     case 'cargado': return archivo.advertencias.length > 0 ? 'bg-riesgo' : 'bg-ok';
     case 'error': return 'bg-retraso';
   }
@@ -127,7 +127,7 @@ function ColumnasEsperadas({ esquema }: { esquema: EsquemaArchivo<unknown> }) {
       </div>
       <p className="text-acero sm:col-span-2">
         {esquema.descripcion}{' '}
-        <a href={esquema.archivoEjemplo} download className="text-cobalto underline-offset-2 hover:underline">
+        <a href={esquema.archivoEjemplo} download className="enlace">
           Descargar el archivo de ejemplo
         </a>{' '}
         para ver el formato.

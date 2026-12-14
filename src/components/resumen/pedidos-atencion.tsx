@@ -29,7 +29,7 @@ export function PedidosAtencion({ evaluados, conteo }: { evaluados: PedidoEvalua
               <li key={e.pedido.documentoVentas} className="border-b border-divisor last:border-b-0">
                 <Link
                   href={`/pedidos?pedido=${e.pedido.documentoVentas}`}
-                  className="grid grid-cols-[5px_1fr_auto] items-center gap-x-3 pr-4 transition-colors hover:bg-cobalto-tenue focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cobalto"
+                  className="grid grid-cols-[5px_1fr_auto] items-center gap-x-3 pr-4 transition-colors hover:bg-marcador-tenue focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tinta"
                 >
                   <span className={cn('h-full min-h-12 self-stretch', SEMAFORO[e.semaforo].fondo)} aria-hidden />
                   <span className="min-w-0 py-2">
@@ -47,7 +47,7 @@ export function PedidosAtencion({ evaluados, conteo }: { evaluados: PedidoEvalua
           })}
         </ul>
       )}
-      <Link href="/pedidos" className="flex items-center justify-between border-t border-borde px-4 py-2.5 text-[13px] text-cobalto hover:bg-cobalto-tenue">
+      <Link href="/pedidos" className="flex items-center justify-between border-t border-borde px-4 py-2.5 text-[13px] enlace hover:bg-marcador-tenue">
         {requieren.length > MAXIMO ? `Ver los ${plural(requieren.length, 'pedido')} que requieren atención` : 'Ver todos los pedidos abiertos'}
         <ArrowRight className="size-4" aria-hidden />
       </Link>

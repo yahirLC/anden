@@ -33,8 +33,8 @@ export function Navegacion({ alNavegar }: { alNavegar?: () => void }) {
                   onClick={alNavegar}
                   aria-current={activa ? 'page' : undefined}
                   className={cn(
-                    'flex items-center gap-2.5 border-l-[3px] border-transparent py-2.5 pr-4 pl-[17px] text-[13.5px] text-grafito-texto transition-colors hover:bg-grafito-activo hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cobalto',
-                    activa && 'border-cobalto bg-grafito-activo text-white',
+                    'flex items-center gap-2.5 border-l-[3px] border-transparent py-2.5 pr-4 pl-[17px] text-[13.5px] text-grafito-texto transition-colors hover:bg-grafito-activo hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tinta',
+                    activa && 'border-marcador bg-grafito-activo text-white',
                   )}
                 >
                   <Icono className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
@@ -66,7 +66,7 @@ function FuenteActiva({ activa, alNavegar }: { activa: boolean; alNavegar?: () =
       onClick={alNavegar}
       aria-current={activa ? 'page' : undefined}
       className={cn(
-        'mt-auto block border-t border-grafito-linea px-5 pt-4 text-xs transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-cobalto',
+        'mt-auto block border-t border-grafito-linea px-5 pt-4 text-xs transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-tinta',
         activa ? 'text-white' : 'text-grafito-tenue',
       )}
     >

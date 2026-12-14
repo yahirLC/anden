@@ -28,7 +28,7 @@ export function TablaDatos<T>({ columnas, filas, clave, resaltar }: { columnas: 
         </thead>
         <tbody>
           {filas.map((fila) => (
-            <tr key={clave(fila)} className={cn('border-b border-divisor last:border-b-0', resaltar?.(fila) && 'bg-cobalto-tenue')}>
+            <tr key={clave(fila)} className={cn('border-b border-divisor last:border-b-0', resaltar?.(fila) && 'bg-marcador-tenue')}>
               {columnas.map((c, i) => (
                 <td key={i} className={cn('h-11 py-1.5', clases(c))}>{c.celda(fila)}</td>
               ))}

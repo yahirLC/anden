@@ -63,7 +63,7 @@ export function VistaCausas() {
           <select
             value={mes}
             onChange={(e) => setMes(e.target.value)}
-            className="h-8 rounded-[3px] border border-borde bg-white px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-cobalto"
+            className="h-8 rounded-[3px] border border-borde bg-white px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-tinta"
           >
             <option value="">Todo el periodo</option>
             {meses.map((m) => <option key={m} value={m}>{mesConAnio(m)}</option>)}
@@ -80,7 +80,7 @@ export function VistaCausas() {
         detalle={`Pocas vitales hasta el ${CORTE_PARETO * 100}% acumulado`}
         acciones={
           causas.length > 0 && (
-            <Button variant="ghost" size="sm" className="-my-1 h-7 px-2 text-xs text-cobalto" onClick={() => setVerTabla((v) => !v)} aria-pressed={verTabla}>
+            <Button variant="ghost" size="sm" className="-my-1 h-7 px-2 text-xs enlace" onClick={() => setVerTabla((v) => !v)} aria-pressed={verTabla}>
               {verTabla ? 'Ver gráfica' : 'Ver tabla'}
             </Button>
           )
@@ -106,7 +106,7 @@ export function VistaCausas() {
             )}
             {!verTabla && (
               <p className="flex flex-wrap gap-x-5 gap-y-1 border-t border-divisor px-4 py-2 text-xs text-acero">
-                <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-[1px] bg-cobalto" aria-hidden />Pocas vitales</span>
+                <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-[1px] bg-tinta" aria-hidden />Pocas vitales</span>
                 <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-[1px] bg-borde" aria-hidden />Muchas triviales</span>
                 <span className="hidden items-center gap-1.5 sm:inline-flex"><span className="h-0.5 w-4 bg-texto" aria-hidden />% acumulado</span>
               </p>
@@ -126,7 +126,7 @@ export function VistaCausas() {
 
 const NombreCausa = ({ c }: { c: CausaPareto }) => (
   <span className="inline-flex items-center gap-2 whitespace-nowrap">
-    <CircleDot className={cn('size-3.5 shrink-0', c.vital ? 'text-cobalto' : 'text-borde')} aria-hidden />
+    <CircleDot className={cn('size-3.5 shrink-0', c.vital ? 'text-tinta' : 'text-borde')} aria-hidden />
     <span className={cn(c.vital && 'font-medium')}>{c.causa}</span>
     {c.vital && <span className="sr-only">(vital)</span>}
   </span>

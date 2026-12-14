@@ -1,10 +1,10 @@
 // Tremor chartColors [v0.1.0], adaptado a la paleta de Andén.
-// Un solo acento (cobalto) para series; los estados se reservan para significar estado.
+// Un solo color (tinta) para series; los estados se reservan para significar estado.
 
 export type ColorUtility = 'bg' | 'stroke' | 'fill' | 'text';
 
 export const chartColors = {
-  cobalto: { bg: 'bg-cobalto', stroke: 'stroke-cobalto', fill: 'fill-cobalto', text: 'text-cobalto' },
+  tinta: { bg: 'bg-tinta', stroke: 'stroke-tinta', fill: 'fill-tinta', text: 'text-tinta' },
   acero: { bg: 'bg-acero', stroke: 'stroke-acero', fill: 'fill-acero', text: 'text-acero' },
   ok: { bg: 'bg-ok', stroke: 'stroke-ok', fill: 'fill-ok', text: 'text-ok' },
   riesgo: { bg: 'bg-riesgo', stroke: 'stroke-riesgo', fill: 'fill-riesgo', text: 'text-riesgo' },

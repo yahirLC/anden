@@ -31,8 +31,8 @@ export function BorradoresCorreo({ borradores }: { borradores: Borrador[] }) {
               aria-selected={i === activo}
               onClick={() => setActivo(i)}
               className={cn(
-                '-mb-px border-b-2 px-3 py-1.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cobalto',
-                i === activo ? 'border-cobalto font-medium text-texto' : 'border-transparent text-acero hover:text-texto',
+                '-mb-px border-b-2 px-3 py-1.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tinta',
+                i === activo ? 'border-marcador font-medium text-texto' : 'border-transparent text-acero hover:text-texto',
               )}
             >
               {ETIQUETA[b.destinatario]}
@@ -49,7 +49,7 @@ export function BorradoresCorreo({ borradores }: { borradores: Borrador[] }) {
         <input
           value={borrador.asunto}
           onChange={(e) => editar({ asunto: e.target.value })}
-          className="h-8 w-full rounded-[3px] border border-borde bg-white px-2 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-cobalto"
+          className="h-8 w-full rounded-[3px] border border-borde bg-white px-2 focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-tinta"
         />
       </label>
       <label className="block">
@@ -58,7 +58,7 @@ export function BorradoresCorreo({ borradores }: { borradores: Borrador[] }) {
           value={borrador.cuerpo}
           onChange={(e) => editar({ cuerpo: e.target.value })}
           rows={12}
-          className="w-full resize-y rounded-[3px] border border-borde bg-white px-2.5 py-2 leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-cobalto"
+          className="w-full resize-y rounded-[3px] border border-borde bg-white px-2.5 py-2 leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-tinta"
         />
       </label>
 

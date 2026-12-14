@@ -34,7 +34,7 @@ export function ZonaArchivos() {
       onDrop={alSoltar}
       className={cn(
         'flex flex-col justify-center rounded-md border border-dashed border-borde bg-card px-6 py-6 transition-colors',
-        arrastrando && 'border-cobalto bg-cobalto-tenue',
+        arrastrando && 'border-marcador bg-marcador-tenue',
       )}
     >
       <h2 className="text-[14.5px] font-semibold">Tus exportaciones de SAP</h2>

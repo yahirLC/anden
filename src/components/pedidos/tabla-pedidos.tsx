@@ -42,14 +42,14 @@ export function TablaPedidos({ evaluados, seleccionado, alSeleccionar }: Props) 
                 <tr
                   key={documento}
                   onClick={() => alSeleccionar(documento)}
-                  className={cn('cursor-pointer border-b border-divisor last:border-b-0 hover:bg-fondo', seleccionado === documento && 'bg-cobalto-tenue hover:bg-cobalto-tenue')}
+                  className={cn('cursor-pointer border-b border-divisor last:border-b-0 hover:bg-fondo', seleccionado === documento && 'bg-marcador-tenue hover:bg-marcador-tenue')}
                 >
                   <td className="p-0"><span className={cn('block h-[46px] w-[5px]', SEMAFORO[e.semaforo].fondo)} aria-hidden /></td>
                   <td className="px-2.5">
                     {/* Botón real dentro de la fila: la fila se puede abrir con teclado. */}
                     <button
                       onClick={(evento) => { evento.stopPropagation(); alSeleccionar(documento); }}
-                      className="font-semibold hover:text-cobalto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalto"
+                      className="font-semibold hover:underline hover:decoration-marcador hover:decoration-2 hover:underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tinta"
                       aria-label={`Ver detalle del pedido ${documento}`}
                     >
                       {documento}
@@ -79,7 +79,7 @@ export function TablaPedidos({ evaluados, seleccionado, alSeleccionar }: Props) 
             <li key={e.pedido.documentoVentas} className="border-b border-divisor last:border-b-0">
               <button
                 onClick={() => alSeleccionar(e.pedido.documentoVentas)}
-                className={cn('grid w-full grid-cols-[5px_1fr] gap-x-3 pr-3 text-left', seleccionado === e.pedido.documentoVentas && 'bg-cobalto-tenue')}
+                className={cn('grid w-full grid-cols-[5px_1fr] gap-x-3 pr-3 text-left', seleccionado === e.pedido.documentoVentas && 'bg-marcador-tenue')}
               >
                 <span className={cn('self-stretch', SEMAFORO[e.semaforo].fondo)} aria-hidden />
                 <span className="min-w-0 py-2.5 text-[13px]">

@@ -7,7 +7,7 @@ import { formatearPorcentaje, plural } from '@/lib/formato';
 /**
  * Pareto con un solo eje (0–100%): la barra es la participación de cada causa
  * y la línea el acumulado. Así no hace falta un segundo eje de conteo.
- * Las causas vitales van en cobalto; las demás, en gris.
+ * Las causas vitales van en tinta; las demás, en gris.
  */
 export function GraficaPareto({ causas }: { causas: CausaPareto[] }) {
   const datos = causas.map((c) => ({ ...c, barra: c.participacion * 100, linea: c.acumulado * 100 }));
@@ -20,7 +20,7 @@ export function GraficaPareto({ causas }: { causas: CausaPareto[] }) {
           <CartesianGrid vertical={false} className="stroke-divisor" strokeWidth={1} />
           <XAxis dataKey="causa" tickLine={false} axisLine={false} interval={0} height={44} tick={<EtiquetaCausa />} />
           <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={(v) => `${v}%`} tickLine={false} axisLine={false} width={52} tick={{ className: 'fill-acero text-xs' }} />
-          <Tooltip cursor={{ className: 'fill-cobalto-tenue' }} content={<TooltipCausa />} isAnimationActive={false} />
+          <Tooltip cursor={{ className: 'fill-marcador-tenue' }} content={<TooltipCausa />} isAnimationActive={false} />
           <ReferenceLine
             y={CORTE_PARETO * 100}
             stroke="var(--acero)"
@@ -30,7 +30,7 @@ export function GraficaPareto({ causas }: { causas: CausaPareto[] }) {
           />
           <Bar dataKey="barra" maxBarSize={56} radius={[4, 4, 0, 0]} isAnimationActive={false}>
             {datos.map((d) => (
-              <Cell key={d.causa} fill={d.vital ? 'var(--cobalto)' : 'var(--borde)'} />
+              <Cell key={d.causa} fill={d.vital ? 'var(--tinta)' : 'var(--borde)'} />
             ))}
             <LabelList dataKey="barra" content={EtiquetaBarra} />
           </Bar>
@@ -132,7 +132,7 @@ export function ListaPareto({ causas }: { causas: CausaPareto[] }) {
             </span>
           </div>
           <div className="relative mt-1 h-2 bg-divisor" aria-hidden>
-            <span className={c.vital ? 'absolute inset-y-0 left-0 bg-cobalto' : 'absolute inset-y-0 left-0 bg-borde'} style={{ width: `${c.participacion * 100}%` }} />
+            <span className={c.vital ? 'absolute inset-y-0 left-0 bg-tinta' : 'absolute inset-y-0 left-0 bg-borde'} style={{ width: `${c.participacion * 100}%` }} />
           </div>
         </li>
       ))}

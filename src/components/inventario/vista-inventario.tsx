@@ -90,7 +90,7 @@ export function VistaInventario() {
                 aria-checked={alcance === valor}
                 onClick={() => setAlcance(valor)}
                 className={cn(
-                  'border-l border-borde px-3 py-1 text-[13px] first:border-l-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cobalto',
+                  'border-l border-borde px-3 py-1 text-[13px] first:border-l-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tinta',
                   alcance === valor ? 'bg-grafito text-white' : 'hover:bg-fondo',
                 )}
               >
@@ -103,7 +103,7 @@ export function VistaInventario() {
             <select
               value={almacen}
               onChange={(e) => setAlmacen(e.target.value)}
-              className={cn('h-8 rounded-[3px] border border-borde bg-white px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-cobalto', almacen === '' && 'text-acero')}
+              className={cn('h-8 rounded-[3px] border border-borde bg-white px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-tinta', almacen === '' && 'text-acero')}
             >
               <option value="">Todos los almacenes</option>
               {inventario.almacenes.map((a) => (

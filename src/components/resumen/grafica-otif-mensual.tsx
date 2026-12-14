@@ -43,7 +43,7 @@ export function GraficaOtifMensual({ mensual }: { mensual: OtifMensual[] }) {
       titulo="OTIF mensual vs meta"
       detalle="por mes de fecha prometida"
       acciones={
-        <Button variant="ghost" size="sm" className="-my-1 h-7 px-2 text-xs text-cobalto" onClick={() => setVerTabla((v) => !v)} aria-pressed={verTabla}>
+        <Button variant="ghost" size="sm" className="-my-1 h-7 px-2 text-xs enlace" onClick={() => setVerTabla((v) => !v)} aria-pressed={verTabla}>
           {verTabla ? 'Ver gráfica' : 'Ver tabla'}
         </Button>
       }
@@ -58,7 +58,7 @@ export function GraficaOtifMensual({ mensual }: { mensual: OtifMensual[] }) {
             data={datos}
             index="mes"
             categories={['OTIF']}
-            colors={['cobalto']}
+            colors={['tinta']}
             minValue={0}
             maxValue={100}
             yAxisWidth={46}
