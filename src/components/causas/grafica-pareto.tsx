@@ -7,7 +7,7 @@ import { formatearPorcentaje, plural } from '@/lib/formato';
 /**
  * Pareto con un solo eje (0–100%): la barra es la participación de cada causa
  * y la línea el acumulado. Así no hace falta un segundo eje de conteo.
- * Las causas vitales van en tinta; las demás, en gris.
+ * Las causas vitales van en tono oscuro; las demás, en gris claro.
  */
 export function GraficaPareto({ causas }: { causas: CausaPareto[] }) {
   const datos = causas.map((c) => ({ ...c, barra: c.participacion * 100, linea: c.acumulado * 100 }));

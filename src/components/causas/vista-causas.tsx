@@ -110,7 +110,7 @@ export function VistaCausas() {
       {causas.length > 0 && (
         <Seccion
           titulo="¿Por qué se retrasan los pedidos?"
-          ayuda={`Cada barra es una causa, de la que más pesa a la que menos. En azul, las pocas que juntas llegan al ${CORTE_PARETO * 100} %.`}
+          ayuda={`Cada barra es una causa, de la que más pesa a la que menos. En oscuro, las pocas que juntas llegan al ${CORTE_PARETO * 100} %.`}
           acciones={
             <Button variant="outline" size="sm" className="h-9 text-[14px]" onClick={() => setVerTabla((v) => !v)} aria-pressed={verTabla}>
               {verTabla ? 'Ver gráfica' : 'Ver tabla'}

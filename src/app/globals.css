@@ -9,24 +9,27 @@
   /*
    * Paleta industrial, al estilo de las pantallas de operación de planta
    * (ISA-101): grises neutros para todo lo normal y color solo para lo que
-   * pide atención. Un azul acero como único acento de la interfaz.
+   * pide atención. Un verde industrial profundo como único acento.
    */
-  --grafito: #1e2a36;
-  --grafito-activo: #2b3a49;
-  --grafito-linea: #33434f;
-  --grafito-texto: #e4e9ee;
-  --grafito-tenue: #93a1ae;
-  --texto: #18212b;
-  --acero: #5a6673;
-  --borde: #d3d9df;
-  --divisor: #e6eaee;
-  --fondo: #f2f4f6;
-  /* Tinta: series de datos y enlaces. Marcador: botón principal, sección activa y fila seleccionada. */
-  --tinta: #1f4e79;
-  --marcador: #1f4e79;
-  --marcador-tenue: #e3ecf5;
-  /* Acento sobre el menú oscuro, donde el azul acero no se distingue. */
-  --marcador-claro: #6fa0d6;
+  --grafito: #17282a;
+  --grafito-activo: #23393a;
+  --grafito-linea: #2d4445;
+  --grafito-texto: #e2ebe8;
+  --grafito-tenue: #8fa5a0;
+  --texto: #172321;
+  --acero: #56655f;
+  --borde: #d2dad7;
+  --divisor: #e5ebe9;
+  --fondo: #f1f4f3;
+  /*
+   * Tinta: series de datos, en pizarra neutra para que una barra verde no se
+   * lea como "cumple". Marcador: botón principal, enlaces, sección activa.
+   */
+  --tinta: #3b4d52;
+  --marcador: #0f5e4b;
+  --marcador-tenue: #e0efe9;
+  /* Acento sobre el menú oscuro, donde el verde profundo no se distingue. */
+  --marcador-claro: #4fbf98;
   /* Estados: verde normal, ámbar advertencia, rojo alarma. Siempre con ícono y texto. */
   --ok: #2e7d4f;
   --riesgo: #c77700;
@@ -50,7 +53,7 @@
   --destructive: var(--retraso);
   --border: var(--borde);
   --input: var(--borde);
-  --ring: var(--tinta);
+  --ring: var(--marcador);
 }
 
 @theme inline {
@@ -114,11 +117,11 @@
  * Archivo tiene eje de anchura (wdth 62–125). El carácter de la interfaz sale
  * de usar una sola familia en tres anchos.
  */
-/* Enlace: texto en tinta con un subrayado tenue del mismo color. */
+/* Enlace: texto en el verde de acento con un subrayado tenue del mismo color. */
 @utility enlace {
-  color: var(--tinta);
+  color: var(--marcador);
   text-decoration-line: underline;
-  text-decoration-color: color-mix(in srgb, var(--tinta) 40%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--marcador) 40%, transparent);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
