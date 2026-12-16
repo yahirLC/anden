@@ -82,7 +82,7 @@ export function VistaInventario() {
             cifra={formatearPorcentaje(tasa)}
             unidad="%"
             titulo="de los materiales cuadran"
-            explicacion={`${formatearEntero(inventario.exactitud.cuadran)} de ${formatearEntero(inventario.exactitud.total)} coinciden con SAP. La meta es ${METAS.exactitudInventario * 100} %.`}
+            explicacion={`${formatearEntero(inventario.exactitud.cuadran)} de ${formatearEntero(inventario.exactitud.total)} coinciden con SAP. La meta es ${METAS.exactitudInventario * 100} %.`}
           />
           <TarjetaCifra
             tono={neto < 0 ? 'retraso' : 'neutro'}
@@ -99,24 +99,24 @@ export function VistaInventario() {
               cifra={formatearPorcentaje(peorBajoMeta.exactitud)}
               unidad="%"
               titulo={`cuadra el almacén ${peorBajoMeta.almacen}${peorBajoMeta.nombre ? ` (${peorBajoMeta.nombre})` : ''}`}
-              explicacion={faltanteTotal < 0 && peorBajoMeta.faltanteUsd < 0 ? `Es el peor y tiene el ${formatearPorcentaje(peorBajoMeta.faltanteUsd / faltanteTotal)} % de todo el faltante.` : 'Es el almacén con menor exactitud.'}
+              explicacion={faltanteTotal < 0 && peorBajoMeta.faltanteUsd < 0 ? `Es el peor y tiene el ${formatearPorcentaje(peorBajoMeta.faltanteUsd / faltanteTotal)} % de todo el faltante.` : 'Es el almacén con menor exactitud.'}
             />
           ) : (
-            <TarjetaCifra tono="ok" icono={Warehouse} cifra="Todos" titulo="los almacenes cumplen la meta" explicacion={`Meta de ${METAS.exactitudInventario * 100} % de exactitud.`} />
+            <TarjetaCifra tono="ok" icono={Warehouse} cifra="Todos" titulo="los almacenes cumplen la meta" explicacion={`Meta de ${METAS.exactitudInventario * 100} % de exactitud.`} />
           )}
           <TarjetaCifra
             tono={aRecontar > 0 ? 'riesgo' : 'ok'}
             icono={ClipboardList}
             cifra={formatearEntero(aRecontar)}
             titulo={aRecontar === 1 ? 'material por recontar' : 'materiales por recontar'}
-            explicacion={concentracion ? `Los primeros ${RENGLONES_CONCENTRACION} suman el ${formatearPorcentaje(concentracion.proporcion)} % del valor de las diferencias.` : 'Están en la lista de abajo.'}
+            explicacion={concentracion ? `Los primeros ${RENGLONES_CONCENTRACION} suman el ${formatearPorcentaje(concentracion.proporcion)} % del valor de las diferencias.` : 'Están en la lista de abajo.'}
           />
         </RejillaCifras>
       </Seccion>
 
       <Seccion
         titulo="¿Qué almacén cuadra mejor?"
-        ayuda={`Porcentaje de materiales donde lo contado coincide con SAP. La raya negra es la meta (${METAS.exactitudInventario * 100} %). En rojo, lo que falta en piso.`}
+        ayuda={`Porcentaje de materiales donde lo contado coincide con SAP. La raya negra es la meta (${METAS.exactitudInventario * 100} %). En rojo, lo que falta en piso.`}
       >
         <Caja>
           <TablaDatos columnas={COLUMNAS_ALMACEN} filas={inventario.almacenes} clave={(a) => a.almacen} resaltar={(a) => a.almacen === almacen} />
@@ -125,7 +125,7 @@ export function VistaInventario() {
 
       <Seccion
         titulo="Materiales para volver a contar"
-        ayuda={`Se recuenta si la diferencia vale ${formatearUsd(CRITERIOS_RECUENTO.valorMinimoUsd)} o más, si es de ${CRITERIOS_RECUENTO.diferenciaRelativaMinima * 100} % o más, o si el material solo aparece en una de las dos fuentes.`}
+        ayuda={`Se recuenta si la diferencia vale ${formatearUsd(CRITERIOS_RECUENTO.valorMinimoUsd)} o más, si es de ${CRITERIOS_RECUENTO.diferenciaRelativaMinima * 100} % o más, o si el material solo aparece en una de las dos fuentes.`}
       >
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <div role="radiogroup" aria-label="Qué materiales mostrar" className="flex overflow-hidden rounded-[6px] border border-borde bg-white">

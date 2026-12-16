@@ -30,7 +30,7 @@ export function IndicadoresMeta({ analisis }: { analisis: Analisis }) {
     indicadores.push(
       { nombre: 'OTIF', significado: 'Pedidos entregados a tiempo y completos', tasa: g.tasaOtif, meta: METAS.otif, respaldo: `${formatearEntero(g.otif)} de ${formatearEntero(g.pedidos)} pedidos` },
       { nombre: 'A tiempo', significado: 'Llegaron en o antes de la fecha prometida', tasa: g.tasaATiempo, meta: METAS.aTiempo, respaldo: `${formatearEntero(g.aTiempo)} de ${formatearEntero(g.pedidos)} pedidos` },
-      { nombre: 'Completos', significado: 'Se entregó al menos el 98 % de lo pedido', tasa: g.tasaCompleto, meta: METAS.completo, respaldo: `${formatearEntero(g.completos)} de ${formatearEntero(g.pedidos)} pedidos` },
+      { nombre: 'Completos', significado: 'Se entregó al menos el 98 % de lo pedido', tasa: g.tasaCompleto, meta: METAS.completo, respaldo: `${formatearEntero(g.completos)} de ${formatearEntero(g.pedidos)} pedidos` },
     );
   }
   const exactitud = analisis.inventario?.exactitud;
@@ -78,7 +78,7 @@ function TarjetaIndicador({ nombre, significado, tasa, meta, respaldo }: Indicad
         <span className="absolute -top-1 h-4 w-0.5 bg-texto" style={{ left: `${meta * 100}%` }} />
       </div>
       <p className="mt-2 flex justify-between gap-2 text-[13px] text-acero">
-        <span>Meta {metaTexto} %</span>
+        <span>Meta {metaTexto} %</span>
         <span className={cn(estado !== 'cumple' && 'font-medium text-texto')}>{estado === 'cumple' ? respaldo : `Faltan ${faltan.toFixed(1)} puntos`}</span>
       </p>
     </div>

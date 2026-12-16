@@ -82,14 +82,14 @@ function peorMes(mensual: OtifMensual[]): OtifMensual | null {
 /** El hallazgo se calcula, no se escribe a mano: cambia con los archivos que suba el usuario. */
 function tituloPeorMes(mes: OtifMensual): string {
   const nombre = nombreMes(mes.mes);
-  return `${nombre[0].toUpperCase() + nombre.slice(1)} fue el peor mes: ${formatearPorcentaje(mes.medicion.tasaOtif!)} %`;
+  return `${nombre[0].toUpperCase() + nombre.slice(1)} fue el peor mes: ${formatearPorcentaje(mes.medicion.tasaOtif!)} %`;
 }
 
 function detallePeorMes(mes: OtifMensual): string {
   const causa = causaPrincipal(mes.incumplidos);
   const brecha = `${((METAS.otif - mes.medicion.tasaOtif!) * 100).toFixed(1)} puntos bajo la meta.`;
   if (!causa) return brecha;
-  return `${brecha} La causa principal fue ${causa.causa.toLowerCase()} (${formatearPorcentaje(causa.participacion).replace('.0', '')} % de sus fallas).`;
+  return `${brecha} La causa principal fue ${causa.causa.toLowerCase()} (${formatearPorcentaje(causa.participacion).replace('.0', '')} % de sus fallas).`;
 }
 
 function TooltipMes({ active, payload }: { active: boolean | undefined; payload: { payload: Barra }[] }) {

@@ -58,10 +58,10 @@ export function VistaDesempeno() {
               cifra={formatearPorcentaje(peorProveedor.tasaATiempo!)}
               unidad="%"
               titulo={`de las OCs de ${peorProveedor.nombre} llegan a tiempo`}
-              explicacion={`La meta es ${METAS.cumplimientoProveedor * 100} %.${peorProveedor.ocsVencidas > 0 ? ` Tiene ${peorProveedor.ocsVencidas} de las ${vencidas.length} OCs vencidas.` : ''}`}
+              explicacion={`La meta es ${METAS.cumplimientoProveedor * 100} %.${peorProveedor.ocsVencidas > 0 ? ` Tiene ${peorProveedor.ocsVencidas} de las ${vencidas.length} OCs vencidas.` : ''}`}
             />
           ) : (
-            <TarjetaCifra tono="ok" icono={Factory} cifra="Todos" titulo="los proveedores cumplen la meta" explicacion={`Meta de ${METAS.cumplimientoProveedor * 100} % de OCs a tiempo.`} />
+            <TarjetaCifra tono="ok" icono={Factory} cifra="Todos" titulo="los proveedores cumplen la meta" explicacion={`Meta de ${METAS.cumplimientoProveedor * 100} % de OCs a tiempo.`} />
           )}
           {peorTransportista ? (
             <TarjetaCifra
@@ -70,10 +70,10 @@ export function VistaDesempeno() {
               cifra={formatearPorcentaje(peorTransportista.tasaCumplimiento!)}
               unidad="%"
               titulo={`de los viajes de ${peorTransportista.nombre} llegan en el tiempo planeado`}
-              explicacion={`La meta es ${METAS.cumplimientoTransportista * 100} %.${peorTransportista.abiertas > 0 ? ` Lleva ${plural(peorTransportista.abiertas, 'entrega abierta', 'entregas abiertas')}.` : ''}`}
+              explicacion={`La meta es ${METAS.cumplimientoTransportista * 100} %.${peorTransportista.abiertas > 0 ? ` Lleva ${plural(peorTransportista.abiertas, 'entrega abierta', 'entregas abiertas')}.` : ''}`}
             />
           ) : (
-            <TarjetaCifra tono="ok" icono={Truck} cifra="Todos" titulo="los transportistas cumplen la meta" explicacion={`Meta de ${METAS.cumplimientoTransportista * 100} % de viajes a tiempo.`} />
+            <TarjetaCifra tono="ok" icono={Truck} cifra="Todos" titulo="los transportistas cumplen la meta" explicacion={`Meta de ${METAS.cumplimientoTransportista * 100} % de viajes a tiempo.`} />
           )}
           <TarjetaCifra
             tono={vencidas.length > 0 ? 'retraso' : 'ok'}
@@ -87,7 +87,7 @@ export function VistaDesempeno() {
 
       <Seccion
         titulo="¿Qué proveedores entregan a tiempo?"
-        ayuda={`Porcentaje de órdenes de compra que llegaron en la fecha pactada. La raya negra es la meta (${METAS.cumplimientoProveedor * 100} %).`}
+        ayuda={`Porcentaje de órdenes de compra que llegaron en la fecha pactada. La raya negra es la meta (${METAS.cumplimientoProveedor * 100} %).`}
       >
         <Caja><TablaDatos columnas={COLUMNAS_PROVEEDOR} filas={proveedores} clave={(p) => p.codigo} /></Caja>
       </Seccion>

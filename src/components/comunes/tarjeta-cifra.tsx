@@ -31,9 +31,12 @@ export function TarjetaCifra({ cifra, unidad, titulo, explicacion, tono, icono: 
     <>
       <span className="flex items-baseline gap-3">
         <Icono className={cn('size-6 shrink-0 self-center', TRAZO[tono])} strokeWidth={2.2} aria-hidden />
-        <span className="ancho-cifra text-[length:var(--tam-cifra,44px)] leading-none whitespace-nowrap [font-variant-numeric:proportional-nums]">
-          {cifra}
-          {unidad && <small className="ml-1 text-[16px] font-medium text-acero">{unidad}</small>}
+        {/* La cifra se achica con la tarjeta (cqi) y la unidad baja de renglón si no cabe: nunca se corta. */}
+        <span className="flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-1">
+          <span className="ancho-cifra text-[length:min(var(--tam-cifra,44px),14cqi)] leading-none whitespace-nowrap [font-variant-numeric:proportional-nums]">
+            {cifra}
+          </span>
+          {unidad && <small className="text-[16px] font-medium whitespace-nowrap text-acero">{unidad}</small>}
         </span>
       </span>
       <span className="mt-2 text-[17px] leading-snug font-semibold">{titulo}</span>
@@ -46,7 +49,7 @@ export function TarjetaCifra({ cifra, unidad, titulo, explicacion, tono, icono: 
       )}
     </>
   );
-  const clases = cn('flex flex-col rounded-[6px] border border-t-4 border-borde bg-white p-5', BORDE[tono]);
+  const clases = cn('@container flex min-w-0 flex-col rounded-[6px] border border-t-4 border-borde bg-white p-5', BORDE[tono]);
   if (!enlace) return <div className={clases}>{contenido}</div>;
   return (
     <Link href={enlace} className={cn(clases, 'group transition-colors hover:border-texto hover:border-t-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tinta', BORDE[tono])}>

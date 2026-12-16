@@ -23,7 +23,7 @@ export function VistaResumen() {
       </Seccion>
 
       <div className="grid gap-x-6 lg:grid-cols-[1fr_1.35fr]">
-        <Seccion titulo="OTIF mes a mes" ayuda="Cada barra es un mes. La línea punteada es la meta de 95 %.">
+        <Seccion titulo="OTIF mes a mes" ayuda="Cada barra es un mes. La línea punteada es la meta de 95 %.">
           <GraficaOtifMensual mensual={analisis.cumplimiento.mensual} />
         </Seccion>
         <Seccion titulo="Empieza por estos pedidos" ayuda="Los más urgentes. Ábrelos para ver por qué.">
