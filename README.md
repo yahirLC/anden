@@ -102,3 +102,7 @@ src/
 Son ficticios y reproducibles (semilla fija). Imitan las exportaciones de SAP y traen hallazgos sembrados: un proveedor de bobina que se retrasa seguido, un transportista con peor desempeño, una caída de OTIF en agosto y un patio exterior con diferencias de inventario grandes. Detalle en [`scripts/README.md`](scripts/README.md).
 
 Ningún nombre de cliente, proveedor o transportista corresponde a una empresa real.
+
+---
+
+<sub>Desarrollado con apoyo de Claude (Anthropic) como asistente de programación.</sub>
