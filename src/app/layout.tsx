@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Archivo } from 'next/font/google';
+import { AUTOR } from '@/lib/autor';
 import { MarcoAplicacion } from '@/components/marco/marco-aplicacion';
 import { ProveedorAnalisis } from '@/lib/estado/analisis-contexto';
 import { ProveedorDatos } from '@/lib/estado/datos-contexto';
@@ -14,6 +15,7 @@ const archivo = Archivo({
 
 export const metadata: Metadata = {
   title: { default: 'Andén · Torre de control', template: '%s · Andén' },
+  authors: [{ name: AUTOR.nombre, url: AUTOR.linkedin ?? undefined }],
   description: 'Seguimiento de pedidos, OTIF y conciliación de inventarios a partir de exportaciones de SAP.',
 };
 

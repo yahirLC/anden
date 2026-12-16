@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Database } from 'lucide-react';
+import { Database, ExternalLink } from 'lucide-react';
 import { formatearFecha } from '@/lib/formato';
 import { useAnalisis } from '@/lib/estado/analisis-contexto';
 import { useDatos } from '@/lib/estado/datos-contexto';
+import { AUTOR } from '@/lib/autor';
 import { SECCIONES } from '@/lib/secciones';
 import { cn } from '@/lib/utils';
 
@@ -17,10 +18,28 @@ export function Navegacion({ alNavegar }: { alNavegar?: () => void }) {
 
   return (
     <div className="flex h-full flex-col py-5">
-      <Link href="/" onClick={alNavegar} className="flex items-baseline gap-2 px-5 pb-6">
-        <span className="ancho-marca text-xl text-white">Andén</span>
-        <span className="text-xs text-grafito-tenue">Torre de control</span>
-      </Link>
+      <div className="px-5 pb-6">
+        <Link href="/" onClick={alNavegar} className="flex items-baseline gap-2 focus-visible:outline-2 focus-visible:outline-tinta">
+          <span className="ancho-marca text-xl text-white">Andén</span>
+          <span className="text-xs text-grafito-tenue">Torre de control</span>
+        </Link>
+        <p className="mt-1 text-xs text-grafito-tenue">
+          por{' '}
+          {AUTOR.linkedin ? (
+            <a
+              href={AUTOR.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-grafito-texto underline decoration-grafito-linea underline-offset-2 transition-colors hover:text-white hover:decoration-marcador-claro focus-visible:outline-2 focus-visible:outline-tinta"
+            >
+              {AUTOR.nombre}
+              <span className="sr-only"> (LinkedIn, se abre en otra pestaña)</span>
+            </a>
+          ) : (
+            <span className="text-grafito-texto">{AUTOR.nombre}</span>
+          )}
+        </p>
+      </div>
 
       <nav aria-label="Secciones">
         <ul>
@@ -40,7 +59,10 @@ export function Navegacion({ alNavegar }: { alNavegar?: () => void }) {
                   <Icono className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
                   {titulo}
                   {destino === '/pedidos' && requierenAtencion > 0 && (
-                    <span className="ml-auto rounded-[3px] bg-grafito-linea px-1.5 text-xs tabular-nums text-white" title={`${requierenAtencion} pedidos retrasados o en riesgo`}>
+                    <span
+                      className="ml-auto rounded-[3px] bg-grafito-linea px-1.5 text-xs tabular-nums text-white"
+                      title={`${requierenAtencion} pedidos retrasados o en riesgo`}
+                    >
                       {requierenAtencion}
                     </span>
                   )}
@@ -52,6 +74,17 @@ export function Navegacion({ alNavegar }: { alNavegar?: () => void }) {
       </nav>
 
       <FuenteActiva activa={ruta === '/datos'} alNavegar={alNavegar} />
+      {AUTOR.linkedin && (
+        <a
+          href={AUTOR.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 flex items-center gap-2 px-5 text-xs text-grafito-tenue transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-tinta"
+        >
+          <ExternalLink className="size-3.5" strokeWidth={1.75} aria-hidden />
+          LinkedIn de {AUTOR.nombre}
+        </a>
+      )}
     </div>
   );
 }
