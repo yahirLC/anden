@@ -2,5 +2,5 @@
 export const AUTOR: { nombre: string; linkedin: string | null } = {
   nombre: 'Yahir Lagunes',
   // Pegar aquí la URL del perfil (https://www.linkedin.com/in/...) para activar los enlaces.
-  linkedin: null,
+  linkedin: 'https://www.linkedin.com/in/yahir-lagunes-ceballos/',
 };
