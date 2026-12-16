@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Database, ExternalLink } from 'lucide-react';
+import { Database } from 'lucide-react';
+import { LogoLinkedin } from '@/components/comunes/logo-linkedin';
 import { formatearFecha } from '@/lib/formato';
 import { useAnalisis } from '@/lib/estado/analisis-contexto';
 import { useDatos } from '@/lib/estado/datos-contexto';
@@ -30,9 +31,10 @@ export function Navegacion({ alNavegar }: { alNavegar?: () => void }) {
               href={AUTOR.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-grafito-texto underline decoration-grafito-linea underline-offset-2 transition-colors hover:text-white hover:decoration-marcador-claro focus-visible:outline-2 focus-visible:outline-tinta"
+              className="inline-flex items-center gap-1.5 text-grafito-texto transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-tinta"
             >
               {AUTOR.nombre}
+              <LogoLinkedin className="size-3" />
               <span className="sr-only"> (LinkedIn, se abre en otra pestaña)</span>
             </a>
           ) : (
@@ -81,7 +83,7 @@ export function Navegacion({ alNavegar }: { alNavegar?: () => void }) {
           rel="noopener noreferrer"
           className="mt-3 flex items-center gap-2 px-5 text-xs text-grafito-tenue transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-tinta"
         >
-          <ExternalLink className="size-3.5" strokeWidth={1.75} aria-hidden />
+          <LogoLinkedin className="size-3.5" />
           LinkedIn de {AUTOR.nombre}
         </a>
       )}
